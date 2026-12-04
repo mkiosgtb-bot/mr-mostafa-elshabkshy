@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>الكورسات | منصة أ/ مصطفى الشبكشي</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
+    <ul class="nav-links">
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="courses.html">الكورسات</a></li>
+      <li><a href="dashboard.html">منصتي</a></li>
+      <li><a href="login.html" class="btn btn-accent">تسجيل الدخول</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <h2 class="section-title">جميع الكورسات والمراحل الدراسية</h2>
+    
+    <!-- أزرار اختيار المرحلة الدراسية -->
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:35px;">
+      <button onclick="filterCourses('all')" class="btn">جميع المراحل</button>
+      <button onclick="filterCourses('ابتدائي')" class="btn btn-accent">المرحلة الابتدائية</button>
+      <button onclick="filterCourses('إعدادي')" class="btn btn-accent">المرحلة الإعدادية</button>
+      <button onclick="filterCourses('ثانوي')" class="btn btn-accent">المرحلة الثانوية</button>
+    </div>
+
+    <div class="grid" id="courses-list"></div>
+  </div>
+
+  <footer><p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p></footer>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

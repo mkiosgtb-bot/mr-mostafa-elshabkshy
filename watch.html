@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">العودة لمنصتي</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <h2 id="lesson-title" style="margin-bottom:15px;">عنوان الحصة</h2>
+    <div class="video-container">
+      <iframe id="lesson-video" src="" allowfullscreen></iframe>
+    </div>
+    <div style="display:flex; gap:15px; flex-wrap:wrap;">
+      <a id="lesson-pdf" href="#" target="_blank" class="btn">📥 تحميل مذكرة الحصة (PDF)</a>
+      <a href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
+    </div>
+  </div>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

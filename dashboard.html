@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>منصتي | منصة أ/ مصطفى الشبكشي</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
+    <ul class="nav-links">
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="courses.html">الكورسات</a></li>
+      <li><button onclick="logout()" class="btn btn-accent">تسجيل خروج</button></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <h2 id="welcome-msg" style="margin-bottom:20px;">أهلاً بك يا بطل</h2>
+    <h3>كورساتي المشترك بها:</h3>
+    <div class="grid" id="my-courses" style="margin-top:15px;"></div>
+  </div>
+
+ <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

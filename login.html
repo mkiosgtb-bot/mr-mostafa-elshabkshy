@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تسجيل الدخول | منصة أ/ مصطفى الشبكشي</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
+    <ul class="nav-links">
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="courses.html">الكورسات</a></li>
+    </ul>
+  </nav>
+
+  <div class="form-box">
+    <h2 style="text-align:center; margin-bottom:20px;">دخول الطلاب</h2>
+    <form id="login-form">
+      <div class="form-group">
+        <label>اسم الطالب ثلاثي</label>
+        <input type="text" id="student-name" required placeholder="مثال: أحمد محمد علي">
+      </div>
+      <div class="form-group">
+        <label>رقم الهاتف</label>
+        <input type="tel" id="student-phone" required placeholder="010xxxxxxxx">
+      </div>
+      <div class="form-group">
+        <label>الصف الدراسي</label>
+        <select id="student-grade">
+          <optgroup label="المرحلة الابتدائية">
+            <option value="4prim">الصف الرابع الابتدائي</option>
+            <option value="5prim">الصف الخامس الابتدائي</option>
+            <option value="6prim">الصف السادس الابتدائي</option>
+          </optgroup>
+          <optgroup label="المرحلة الإعدادية">
+            <option value="1prep">الصف الأول الإعدادي</option>
+            <option value="2prep">الصف الثاني الإعدادي</option>
+            <option value="3prep">الصف الثالث الإعدادي</option>
+          </optgroup>
+          <optgroup label="المرحلة الثانوية">
+            <option value="1sec">الصف الأول الثانوي</option>
+            <option value="2sec">الصف الثاني الثانوي</option>
+            <option value="3sec">الصف الثالث الثانوي</option>
+          </optgroup>
+        </select>
+      </div>
+      <button type="submit" class="btn" style="width:100%;">دخول إلى المنصة</button>
+    </form>
+    <p style="text-align:center; margin-top:15px; font-size:0.9rem;">
+      هل أنت المدرس؟ <a href="#" onclick="adminLogin()">ادخل للوحة التحكم</a>
+    </p>
+  </div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
