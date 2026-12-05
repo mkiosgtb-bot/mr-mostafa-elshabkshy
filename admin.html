@@ -116,10 +116,19 @@
           <p>اضغط على تحديث لعرض أرقام المشتركين...</p>
         </div>
       </div>
+
+      <!-- 6. درجات الطلاب في الامتحانات -->
+      <div class="card">
+        <h3>📊 درجات الطلاب في الامتحانات</h3>
+        <button type="button" class="btn btn-accent" style="margin-top:10px;" onclick="loadExamResultsAdmin()">تحديث الدرجات</button>
+        <div id="exam-results-list" style="margin-top:15px; max-height:350px; overflow-y:auto;">
+          <p>جاري تحميل الدرجات...</p>
+        </div>
+      </div>
     </div>
   </div>
 
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+ <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/database.js"></script>
   <script src="js/admin.js"></script>
   <script>
@@ -148,7 +157,7 @@
       alert('تم نسخ الأكواد بنجاح!');
     }
 
-    // عرض الكورسات في لوحة الأدمن مع زرار الحذف
+    // عرض الكورسات في لوحة الأدمن
     async function loadAdminCoursesList() {
       const container = document.getElementById('admin-courses-list');
       const courses = await fetchCloudCourses();
@@ -158,22 +167,21 @@
         return;
       }
 
-      container.innerHTML = courses.map(c => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #e2e8f0; gap:10px;">
-          <div>
-            <strong>${c.title}</strong>
-            <div style="font-size:13px; color:#64748b;">${c.stage} - ${c.grade} (${c.price} جنيه)</div>
-          </div>
-          <button type="button" onclick="handleDeleteCourse(${c.id}, '${c.title}')" style="background:#dc2626; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">
-            🗑️ حذف
-          </button>
-        </div>
-      `).join('');
+      container.innerHTML = courses.map(c => 
+        '<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #e2e8f0; gap:10px;">' +
+          '<div>' +
+            '<strong>' + c.title + '</strong>' +
+            '<div style="font-size:13px; color:#64748b;">' + c.stage + ' - ' + c.grade + ' (' + c.price + ' جنيه)</div>' +
+          '</div>' +
+          '<button type="button" onclick="handleDeleteCourse(' + c.id + ', \'' + c.title + '\')" style="background:#dc2626; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">' +
+            '🗑️ حذف' +
+          '</button>' +
+        '</div>'
+      ).join('');
     }
 
-    // تنفيذ حذف الكورس بعد التأكيد
     async function handleDeleteCourse(courseId, courseTitle) {
-      if (!confirm(`هل أنت متأكد من حذف كورس "${courseTitle}" نهائياً؟`)) return;
+      if (!confirm('هل أنت متأكد من حذف كورس "' + courseTitle + '" نهائياً؟')) return;
       
       const success = await deleteCloudCourse(courseId);
       if (success) {
@@ -183,9 +191,9 @@
       }
     }
 
-    // تحميل القائمة عند فتح الصفحة
     loadAdminCoursesList();
 
+    // قائمة الطلاب المشتركين
     async function loadSubscribedStudents() {
       const box = document.getElementById('students-phones-list');
       box.innerHTML = '<p>جاري تحميل الأرقام...</p>';
@@ -196,21 +204,21 @@
         return;
       }
 
-      box.innerHTML = list.map(s => `
-        <div style="padding:8px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div>
-            <strong>${s.student_phone || 'بدون رقم'}</strong>
-            <div style="color:#2563eb; font-size:13px;">${s.stage_name || ''} (${new Date(s.activated_at).toLocaleDateString('ar-EG')})</div>
-          </div>
-          <button type="button" onclick="handleDeleteStudent('${s.code}', '${s.student_phone || 'بدون رقم'}')" style="background:#dc2626; color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">
-            🗑️ حذف
-          </button>
-        </div>
-      `).join('');
+      box.innerHTML = list.map(s => 
+        '<div style="padding:8px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+          '<div>' +
+            '<strong>' + (s.student_phone || 'بدون رقم') + '</strong>' +
+            '<div style="color:#2563eb; font-size:13px;">' + (s.stage_name || '') + ' (' + new Date(s.activated_at).toLocaleDateString('ar-EG') + ')</div>' +
+          '</div>' +
+          '<button type="button" onclick="handleDeleteStudent(\'' + s.code + '\', \'' + (s.student_phone || 'بدون رقم') + '\')" style="background:#dc2626; color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">' +
+            '🗑️ حذف' +
+          '</button>' +
+        '</div>'
+      ).join('');
     }
 
     async function handleDeleteStudent(code, phone) {
-      if (!confirm(`هل أنت متأكد من حذف اشتراك (${phone}) نهائياً؟`)) return;
+      if (!confirm('هل أنت متأكد من حذف اشتراك (' + phone + ') نهائياً؟')) return;
 
       const success = await deleteSubscribedStudentCloud(code);
       if (success) {
@@ -218,6 +226,58 @@
         loadSubscribedStudents();
       }
     }
+
+    // عرض درجات الطلاب في الامتحانات
+    async function loadExamResultsAdmin() {
+      const box = document.getElementById('exam-results-list');
+      box.innerHTML = '<p>جاري تحميل الدرجات...</p>';
+      const results = await fetchAllExamResults();
+
+      if (!results || results.length === 0) {
+        box.innerHTML = '<p>لا توجد درجات مسجلة حتى الآن.</p>';
+        return;
+      }
+
+      box.innerHTML = results.map(r => 
+        '<div style="padding:10px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+          '<div>' +
+            '<strong>' + (r.student_name || 'طالب') + '</strong> <span style="color:#64748b; font-size:13px;">(' + r.student_phone + ')</span>' +
+            '<div style="font-size:13px; color:#1e293b; margin-top:3px;">📚 ' + (r.course_title || 'حصة #' + r.course_id) + '</div>' +
+            '<div style="color:#16a34a; font-weight:bold; font-size:14px; margin-top:2px;">الدرجة: ' + r.score + ' من ' + r.total + ' <span style="color:#94a3b8; font-weight:normal; font-size:12px;">(' + new Date(r.submitted_at).toLocaleDateString('ar-EG') + ')</span></div>' +
+          '</div>' +
+          '<button type="button" onclick="handleDeleteExamResult(' + r.id + ', \'' + (r.student_name || r.student_phone) + '\')" style="background:#dc2626; color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">' +
+            '🗑️ إعادة' +
+          '</button>' +
+        '</div>'
+      ).join('');
+    }
+
+    async function handleDeleteExamResult(resultId, studentLabel) {
+      if (!confirm('هل تريد حذف درجة (' + studentLabel + ') والسماح له بإعادة الامتحان مرة أخرى؟')) return;
+
+      const success = await deleteExamResultCloud(resultId);
+      if (success) {
+        alert('✅ تم حذف النتيجة، يمكن للطالب الآن دخول الامتحان مرة أخرى.');
+        loadExamResultsAdmin();
+      }
+    }
+
+    loadExamResultsAdmin();
   </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
