@@ -53,6 +53,12 @@
         <h3>📝 إضافة سؤال للامتحان</h3>
         <form id="add-question-form" style="margin-top:15px;">
           <div class="form-group">
+            <label>اختر الحصة / الكورس التابع له السؤال</label>
+            <select id="q-course-id" required>
+              <option value="">جاري تحميل الحصص...</option>
+            </select>
+          </div>
+          <div class="form-group">
             <label>السؤال</label>
             <input type="text" id="q-text" required placeholder="إذا كانت د(س) = س² فإن دَ(3) = ...">
           </div>
@@ -100,25 +106,20 @@
         </div>
       </div>
     </div>
+
+    <div class="grid" style="margin-top:25px;">
+      <!-- 5. قائمة الطلاب المشتركين وأرقامهم -->
+      <div class="card">
+        <h3>📱 الطلاب المشتركين (أرقام الموبايلات)</h3>
+        <button type="button" class="btn" style="margin-top:10px;" onclick="loadSubscribedStudents()">تحديث القائمة</button>
+        <div id="students-phones-list" style="margin-top:15px; max-height:300px; overflow-y:auto;">
+          <p>اضغط على تحديث لعرض أرقام المشتركين...</p>
+        </div>
+      </div>
+    </div>
   </div>
 
-<div class="grid">
-  <!-- 5. قائمة الطلاب المشتركين وأرقامهم -->
-<div class="card">
-  <h3>📱 الطلاب المشتركين (أرقام الموبايلات)</h3>
-  <button type="button" class="btn" style="margin-top:10px;" onclick="loadSubscribedStudents()">تحديث القائمة</button>
-  <div id="students-phones-list" style="margin-top:15px; max-height:300px; overflow-y:auto;">
-    <p>اضغط على تحديث لعرض أرقام المشتركين...</p>
-  </div>
-</div>
-
-</div>
-
-
-
-
-
-   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/database.js"></script>
   <script src="js/admin.js"></script>
   <script>
@@ -178,48 +179,45 @@
       if (success) {
         alert('✅ تم حذف الكورس بنجاح!');
         loadAdminCoursesList();
+        if (typeof loadCoursesDropdown === 'function') loadCoursesDropdown();
       }
     }
 
     // تحميل القائمة عند فتح الصفحة
     loadAdminCoursesList();
 
+    async function loadSubscribedStudents() {
+      const box = document.getElementById('students-phones-list');
+      box.innerHTML = '<p>جاري تحميل الأرقام...</p>';
+      const list = await fetchSubscribedStudents();
 
-async function loadSubscribedStudents() {
-  const box = document.getElementById('students-phones-list');
-  box.innerHTML = '<p>جاري تحميل الأرقام...</p>';
-  const list = await fetchSubscribedStudents();
+      if (!list || list.length === 0) {
+        box.innerHTML = '<p>لا يوجد طلاب مشتركين حتى الآن.</p>';
+        return;
+      }
 
-  if (!list || list.length === 0) {
-    box.innerHTML = '<p>لا يوجد طلاب مشتركين حتى الآن.</p>';
-    return;
-  }
+      box.innerHTML = list.map(s => `
+        <div style="padding:8px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <strong>${s.student_phone || 'بدون رقم'}</strong>
+            <div style="color:#2563eb; font-size:13px;">${s.stage_name || ''} (${new Date(s.activated_at).toLocaleDateString('ar-EG')})</div>
+          </div>
+          <button type="button" onclick="handleDeleteStudent('${s.code}', '${s.student_phone || 'بدون رقم'}')" style="background:#dc2626; color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">
+            🗑️ حذف
+          </button>
+        </div>
+      `).join('');
+    }
 
-  box.innerHTML = list.map(s => `
-    <div style="padding:8px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <div>
-        <strong>${s.student_phone || 'بدون رقم'}</strong>
-        <div style="color:#2563eb; font-size:13px;">${s.stage_name || ''} (${new Date(s.activated_at).toLocaleDateString('ar-EG')})</div>
-      </div>
-      <button type="button" onclick="handleDeleteStudent('${s.code}', '${s.student_phone || 'بدون رقم'}')" style="background:#dc2626; color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">
-        🗑️ حذف
-      </button>
-    </div>
-  `).join('');
-}
+    async function handleDeleteStudent(code, phone) {
+      if (!confirm(`هل أنت متأكد من حذف اشتراك (${phone}) نهائياً؟`)) return;
 
-async function handleDeleteStudent(code, phone) {
-  if (!confirm(`هل أنت متأكد من حذف اشتراك (${phone}) نهائياً؟`)) return;
-
-  const success = await deleteSubscribedStudentCloud(code);
-  if (success) {
-    alert('✅ تم الحذف بنجاح!');
-    loadSubscribedStudents();
-  }
-}
-
-
-
+      const success = await deleteSubscribedStudentCloud(code);
+      if (success) {
+        alert('✅ تم الحذف بنجاح!');
+        loadSubscribedStudents();
+      }
+    }
   </script>
 </body>
 </html>
