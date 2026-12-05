@@ -1,5 +1,5 @@
 // 1. إعدادات الاتصال بـ Supabase
-const SUPABASE_URL = "https://bnkkgjqhtbrtmgeeesdg.supabase.co"; 
+const SUPABASE_URL = "https://supabase.co"; 
 const SUPABASE_KEY = "sb_publishable_0Ov4SmgSBwPj5oHv0_kr7A_mwlbtVKO";
 
 // 2. تهيئة الاتصال بقاعدة البيانات السحابية
@@ -105,7 +105,6 @@ async function isStageSubscribedCloud(studentPhone, stageName) {
   return data === true;
 }
 
-
 // 10. حذف كورس من قاعدة البيانات (للأدمن فقط)
 async function deleteCloudCourse(courseId) {
   const { error } = await cloudDB
@@ -121,7 +120,6 @@ async function deleteCloudCourse(courseId) {
   return true;
 }
 
-
 // 11. جلب قائمة أرقام الطلاب المشتركين (للأدمن فقط)
 async function fetchSubscribedStudents() {
   const { data, error } = await cloudDB.rpc('get_subscribed_students');
@@ -132,7 +130,6 @@ async function fetchSubscribedStudents() {
   return data;
 }
 
-
 // 12. حذف مشترك من قائمة الأرقام (للأدمن فقط)
 async function deleteSubscribedStudentCloud(code) {
   const { error } = await cloudDB.rpc('delete_subscribed_student', {
@@ -140,6 +137,64 @@ async function deleteSubscribedStudentCloud(code) {
   });
   if (error) {
     console.error("خطأ في حذف المشترك:", error);
+    alert("حدث خطأ أثناء الحذف: " + error.message);
+    return false;
+  }
+  return true;
+}
+
+// 13. فحص هل الطالب امتحن هذه الحصة مسبقاً
+async function checkStudentExamResult(studentPhone, courseId) {
+  const { data, error } = await cloudDB
+    .from('exam_results')
+    .select('*')
+    .eq('student_phone', studentPhone)
+    .eq('course_id', courseId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("خطأ في فحص نتيجة الامتحان:", error);
+    return null;
+  }
+  return data;
+}
+
+// 14. حفظ نتيجة الطالب في قاعدة البيانات
+async function submitStudentExamResult(resultObj) {
+  const { error } = await cloudDB
+    .from('exam_results')
+    .insert([resultObj]);
+
+  if (error) {
+    console.error("خطأ في حفظ النتيجة:", error);
+    return false;
+  }
+  return true;
+}
+
+// 15. جلب جميع درجات الطلاب للمستر
+async function fetchAllExamResults() {
+  const { data, error } = await cloudDB
+    .from('exam_results')
+    .select('*')
+    .order('submitted_at', { ascending: false });
+
+  if (error) {
+    console.error("خطأ في جلب الدرجات:", error);
+    return [];
+  }
+  return data;
+}
+
+// 16. حذف نتيجة طالب للسماح له بإعادة الامتحان (للأدمن فقط)
+async function deleteExamResultCloud(resultId) {
+  const { error } = await cloudDB
+    .from('exam_results')
+    .delete()
+    .eq('id', resultId);
+
+  if (error) {
+    console.error("خطأ في حذف النتيجة:", error);
     alert("حدث خطأ أثناء الحذف: " + error.message);
     return false;
   }
