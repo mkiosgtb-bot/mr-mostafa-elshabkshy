@@ -19,10 +19,10 @@ async function renderCourses(stageFilter = 'all') {
   
   coursesList.innerHTML = filtered.length ? filtered.map(c => `
     <div class="card">
-      <span class="badge">${c.grade}</span>
-      <h3 style="margin:15px 0 10px;">${c.title}</h3>
-      <p style="font-weight:bold; color:#2563eb; margin-bottom:15px;">اشتراك الشهر: ${c.price} جنيه</p>
-      <a href="course-details.html?id=${c.id}" class="btn">مشاهدة / تفعيل الشهر</a>
+      <span class="badge">\${c.grade}</span>
+      <h3 style="margin:15px 0 10px;">\${c.title}</h3>
+      <p style="font-weight:bold; color:#2563eb; margin-bottom:15px;">اشتراك الشهر: \${c.price} جنيه</p>
+      <a href="course-details.html?id=\${c.id}" class="btn">مشاهدة / تفعيل الشهر</a>
     </div>
   `).join('') : '<p style="text-align:center; grid-column:1/-1;">لا توجد حصص مضافة لهذه المرحلة حالياً.</p>';
 }
@@ -57,27 +57,27 @@ if (detailBox) {
     }
     
     if(await isStageSubscribed(course.stage)){
-      window.location.href = `watch.html?id=${course.id}`;
+      window.location.href = `watch.html?id=\${course.id}`;
       return;
     }
 
     detailBox.innerHTML = `
-      <span class="badge">${course.grade} (${course.stage})</span>
-      <h1 style="margin:15px 0;">${course.title}</h1>
-      <h3 style="color:#2563eb; margin-bottom:15px;">قيمة الاشتراك الشهري الشامل: ${course.price} جنيه</h3>
+      <span class="badge">\({course.grade} (\){course.stage})</span>
+      <h1 style="margin:15px 0;">\${course.title}</h1>
+      <h3 style="color:#2563eb; margin-bottom:15px;">قيمة الاشتراك الشهري الشامل: \${course.price} جنيه</h3>
       
       <div style="background:#f1f5f9; padding:15px; border-radius:8px; margin-bottom:20px;">
         <h4>مميزات الاشتراك الشهري (30 يوماً):</h4>
-        <p>✔ كود واحد يفتح لك <b>جميع حصص المرحلة (${course.stage})</b> وأي حصة جديدة تنزل خلال الشهر.</p>
-        <p>1. حول مبلغ <b>${course.price} جنيه</b> فودافون كاش على رقم: <b>${PLATFORM_CONFIG.vodafoneCash}</b></p>
-        <p>2. أرسل صورة التحويل واتساب على: <b>${PLATFORM_CONFIG.supportPhone}</b> لاستلام كود الشهر.</p>
+        <p>✔ كود واحد يفتح لك <b>جميع حصص المرحلة (\${course.stage})</b> وأي حصة جديدة تنزل خلال الشهر.</p>
+        <p>1. حول مبلغ <b>\({course.price} جنيه</b> فودافون كاش على رقم: <b>\){PLATFORM_CONFIG.vodafoneCash}</b></p>
+        <p>2. أرسل صورة التحويل واتساب على: <b>\${PLATFORM_CONFIG.supportPhone}</b> لاستلام كود الشهر.</p>
       </div>
 
       <div class="form-group" style="max-width:300px;">
         <label>أدخل كود الشهر هنا:</label>
         <input type="text" id="activation-code" placeholder="مثال: SHB-0000">
       </div>
-      <button onclick="enrollStage('${course.stage}', ${course.id})" class="btn btn-accent">تفعيل اشتراك الشهر</button>
+      <button onclick="enrollStage('\({course.stage}',\){course.id})" class="btn btn-accent">تفعيل اشتراك الشهر</button>
     `;
   })();
 }
@@ -105,8 +105,7 @@ async function enrollStage(stageName, courseId) {
         return;
     }
 
-    alert(`🎉 تم تفعيل اشتراك شهر كامل لـ (${stageName})! جميع الحصص مفتوحة لك لمدة 30 يوماً من أي جهاز.`);
-    window.location.href = `watch.html?id=${courseId}`;
+    alert(`🎉 تم تفعيل اشتراك شهر كامل لـ (\({stageName})! جميع الحصص مفتوحة لك لمدة 30 يوماً من أي جهاز.`); window.location.href = `watch.html?id=\){courseId}`;
 }
 
 // دالة فحص هل اشتراك المرحلة ساري من السيرفر
@@ -149,6 +148,7 @@ if (loginForm) {
     });
 }
 
+
 // 5. لوحة تحكم الطالب dashboard.html (تعرض كل حصص مرحلته تلقائياً)
 const myCoursesBox = document.getElementById('my-courses');
 if (myCoursesBox) {
@@ -158,7 +158,7 @@ if (myCoursesBox) {
       window.location.href = 'login.html';
       return;
     }
-    document.getElementById('welcome-msg').innerText = `أهلاً بك يا ${student.name} في منصة ${PLATFORM_CONFIG.teacherName}`;
+    document.getElementById('welcome-msg').innerText = `أهلاً بك يا \({student.name} في منصة \){PLATFORM_CONFIG.teacherName}`;
     
     const all = await loadAllCourses();
     const subChecks = await Promise.all(all.map(c => isStageSubscribed(c.stage)));
@@ -166,10 +166,10 @@ if (myCoursesBox) {
     
     myCoursesBox.innerHTML = activeCourses.length ? activeCourses.map(c => `
       <div class="card">
-        <span class="badge">${c.grade}</span>
-        <h3 style="margin:10px 0;">${c.title}</h3>
+        <span class="badge">\${c.grade}</span>
+        <h3 style="margin:10px 0;">\${c.title}</h3>
         <p style="margin-bottom:10px; color:green; font-weight:bold;">✔ متاح ضمن اشتراك الشهر</p>
-        <a href="watch.html?id=${c.id}" class="btn">مشاهدة الحصة الآن</a>
+        <a href="watch.html?id=\${c.id}" class="btn">مشاهدة الحصة الآن</a>
       </div>
     `).join('') : '<p>لا يوجد لديك اشتراك شهري ساري حالياً. اذهب لصفحة الكورسات لتفعيل كود الشهر.</p>';
   })();
@@ -204,17 +204,11 @@ if (videoFrame) {
 
         if (!(await isStageSubscribed(course.stage))) {
             alert('⚠️ يجب تفعيل اشتراك الشهر لهذه المرحلة أولاً!');
-            window.location.href = `course-details.html?id=${course.id}`;
-            return;
-        }
-
-        const titleEl = document.getElementById('lesson-title');
-        if (titleEl) titleEl.innerText = course.title;
-        videoFrame.src = course.video;
+            window.location.href = `course-details.html?id=\({course.id}`; return; }  const titleEl = document.getElementById('lesson-title'); if (titleEl) titleEl.innerText = course.title; videoFrame.src = course.video;  const examBtn = document.getElementById('lesson-exam-btn'); if (examBtn) examBtn.href = `exam.html?course_id=\){course.id}`;
     })();
 }
 
-// 7. عرض الأسئلة وتصحيح الامتحان في صفحة exam.html
+// 7. عرض الأسئلة وتصحيح الامتحان الخاص بالحصة في صفحة exam.html
 const examForm = document.getElementById('exam-form');
 const questionsContainer = document.getElementById('questions-container');
 
@@ -222,26 +216,37 @@ if (examForm && questionsContainer) {
   let loadedQuestions = [];
 
   (async () => {
-    questionsContainer.innerHTML = '<p style="text-align:center;">جاري تحميل أسئلة الامتحان...</p>';
-    loadedQuestions = await fetchCloudQuestions();
+    const params = new URLSearchParams(window.location.search);
+    const courseId = parseInt(params.get('course_id'));
 
-    if (!loadedQuestions || loadedQuestions.length === 0) {
-      questionsContainer.innerHTML = '<p style="text-align:center;">لا توجد أسئلة مضافة في الامتحان حالياً.</p>';
+    if (!courseId) {
+      questionsContainer.innerHTML = '<p style="text-align:center;">يرجى الدخول للامتحان من داخل الحصة أولاً.</p>';
+      examForm.querySelector('button[type="submit"]').style.display = 'none';
+      return;
+    }
+
+    questionsContainer.innerHTML = '<p style="text-align:center;">جاري تحميل أسئلة امتحان الحصة...</p>';
+    const allQuestions = await fetchCloudQuestions();
+    loadedQuestions = (allQuestions || []).filter(item => item.course_id === courseId);
+
+    if (loadedQuestions.length === 0) {
+      questionsContainer.innerHTML = '<p style="text-align:center;">لا يوجد امتحان مضاف لهذه الحصة حتى الآن.</p>';
       examForm.querySelector('button[type="submit"]').style.display = 'none';
       return;
     }
 
     questionsContainer.innerHTML = loadedQuestions.map((item, index) => {
       const options = [item.opt1, item.opt2, item.opt3, item.opt4].filter(Boolean);
+      const optionsHtml = options.map((opt, optIndex) => 
+        `<label style="display:block; margin-bottom:8px; cursor:pointer;">
+          <input type="radio" name="q_\({index}" value="\){optIndex}" required>
+          \${opt}
+        </label>`
+      ).join('');
+
       return `
         <div class="question-card">
-          <h3 style="margin-bottom:12px;">${index + 1}. ${item.q}</h3>
-          ${options.map((opt, optIndex) => `
-            <label style="display:block; margin-bottom:8px; cursor:pointer;">
-              <input type="radio" name="q_${index}" value="${optIndex}" required>
-              ${opt}
-            </label>
-          `).join('')}
+          <h3 style="margin-bottom:12px;">\${index + 1}. \({item.q}</h3>\){optionsHtml}
         </div>
       `;
     }).join('');
@@ -252,7 +257,7 @@ if (examForm && questionsContainer) {
     let score = 0;
 
     loadedQuestions.forEach((item, index) => {
-      const selected = document.querySelector(`input[name="q_${index}"]:checked`);
+      const selected = document.querySelector(`input[name="q_\${index}"]:checked`);
       if (selected && parseInt(selected.value) === item.correct) {
         score++;
       }
@@ -260,12 +265,13 @@ if (examForm && questionsContainer) {
 
     const resultBox = document.getElementById('exam-result');
     resultBox.style.display = 'block';
+    const msg = score >= loadedQuestions.length / 2 ? '🎉 أحسنت يا بطل! استمر في التفوق.' : '💪 حاول مرة أخرى بعد مراجعة الحصة!';
     resultBox.innerHTML = `
-      <h2>نتيجتك في الامتحان</h2>
+      <h2>نتيجتك في امتحان الحصة</h2>
       <p style="font-size:1.5rem; font-weight:bold; color:#2563eb; margin:15px 0;">
-        ${score} من ${loadedQuestions.length}
+        \({score} من \){loadedQuestions.length}
       </p>
-      <p>${score >= loadedQuestions.length / 2 ? '🎉 أحسنت يا بطل! استمر في التفوق.' : '💪 حاول مرة أخرى بعد مراجعة الحصة!'}</p>
+      <p>\${msg}</p>
     `;
     resultBox.scrollIntoView({ behavior: 'smooth' });
   });
