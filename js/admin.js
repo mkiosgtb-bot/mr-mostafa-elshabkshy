@@ -41,6 +41,7 @@ if (addQForm) {
       opt1: document.getElementById('opt1').value,
       opt2: document.getElementById('opt2').value,
       opt3: document.getElementById('opt3').value,
+      opt4: document.getElementById('opt4').value,
       correct: parseInt(document.getElementById('q-correct').value) - 1
     }]);
 
