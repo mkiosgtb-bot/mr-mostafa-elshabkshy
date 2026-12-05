@@ -144,6 +144,8 @@ if (loginForm) {
     window.location.href = 'dashboard.html';
   });
 }
+
+
 // 5. لوحة تحكم الطالب dashboard.html
 const myCoursesBox = document.getElementById('my-courses');
 if (myCoursesBox) {
@@ -315,3 +317,4 @@ if (examForm && questionsContainer) {
     resultBox.scrollIntoView({ behavior: 'smooth' });
   });
 }
+
