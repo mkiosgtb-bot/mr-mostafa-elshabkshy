@@ -213,3 +213,61 @@ if (videoFrame) {
         videoFrame.src = course.video;
     })();
 }
+
+// 7. عرض الأسئلة وتصحيح الامتحان في صفحة exam.html
+const examForm = document.getElementById('exam-form');
+const questionsContainer = document.getElementById('questions-container');
+
+if (examForm && questionsContainer) {
+  let loadedQuestions = [];
+
+  (async () => {
+    questionsContainer.innerHTML = '<p style="text-align:center;">جاري تحميل أسئلة الامتحان...</p>';
+    loadedQuestions = await fetchCloudQuestions();
+
+    if (!loadedQuestions || loadedQuestions.length === 0) {
+      questionsContainer.innerHTML = '<p style="text-align:center;">لا توجد أسئلة مضافة في الامتحان حالياً.</p>';
+      examForm.querySelector('button[type="submit"]').style.display = 'none';
+      return;
+    }
+
+    questionsContainer.innerHTML = loadedQuestions.map((item, index) => {
+      const options = [item.opt1, item.opt2, item.opt3, item.opt4].filter(Boolean);
+      return `
+        <div class="question-card">
+          <h3 style="margin-bottom:12px;">${index + 1}. ${item.q}</h3>
+          ${options.map((opt, optIndex) => `
+            <label style="display:block; margin-bottom:8px; cursor:pointer;">
+              <input type="radio" name="q_${index}" value="${optIndex}" required>
+              ${opt}
+            </label>
+          `).join('')}
+        </div>
+      `;
+    }).join('');
+  })();
+
+  examForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let score = 0;
+
+    loadedQuestions.forEach((item, index) => {
+      const selected = document.querySelector(`input[name="q_${index}"]:checked`);
+      if (selected && parseInt(selected.value) === item.correct) {
+        score++;
+      }
+    });
+
+    const resultBox = document.getElementById('exam-result');
+    resultBox.style.display = 'block';
+    resultBox.innerHTML = `
+      <h2>نتيجتك في الامتحان</h2>
+      <p style="font-size:1.5rem; font-weight:bold; color:#2563eb; margin:15px 0;">
+        ${score} من ${loadedQuestions.length}
+      </p>
+      <p>${score >= loadedQuestions.length / 2 ? '🎉 أحسنت يا بطل! استمر في التفوق.' : '💪 حاول مرة أخرى بعد مراجعة الحصة!'}</p>
+    `;
+    resultBox.scrollIntoView({ behavior: 'smooth' });
+  });
+}
+
