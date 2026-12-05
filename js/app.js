@@ -144,7 +144,6 @@ if (loginForm) {
     window.location.href = 'dashboard.html';
   });
 }
-
 // 5. لوحة تحكم الطالب dashboard.html
 const myCoursesBox = document.getElementById('my-courses');
 if (myCoursesBox) {
@@ -213,12 +212,13 @@ if (videoFrame) {
   })();
 }
 
-// 7. عرض الأسئلة وتصحيح الامتحان الخاص بالحصة في صفحة exam.html
+// 7. عرض الأسئلة وتصحيح الامتحان وقفل التعديل في صفحة exam.html
 const examForm = document.getElementById('exam-form');
 const questionsContainer = document.getElementById('questions-container');
 
 if (examForm && questionsContainer) {
   let loadedQuestions = [];
+  let isSubmitted = false;
 
   (async () => {
     const params = new URLSearchParams(window.location.search);
@@ -243,13 +243,13 @@ if (examForm && questionsContainer) {
     questionsContainer.innerHTML = loadedQuestions.map((item, index) => {
       const options = [item.opt1, item.opt2, item.opt3, item.opt4].filter(Boolean);
       const optionsHtml = options.map((opt, optIndex) => 
-        '<label style="display:block; margin-bottom:8px; cursor:pointer;">' +
+        '<label id="lbl_' + index + '_' + optIndex + '" style="display:block; margin-bottom:8px; padding:8px 12px; border-radius:6px; border:1px solid #e2e8f0; cursor:pointer;">' +
           '<input type="radio" name="q_' + index + '" value="' + optIndex + '" required> ' +
           opt +
         '</label>'
       ).join('');
 
-      return '<div class="question-card">' +
+      return '<div class="question-card" id="qcard_' + index + '">' +
         '<h3 style="margin-bottom:12px;">' + (index + 1) + '. ' + item.q + '</h3>' +
         optionsHtml +
       '</div>';
@@ -258,15 +258,51 @@ if (examForm && questionsContainer) {
 
   examForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (isSubmitted) return;
+    isSubmitted = true;
+
     let score = 0;
 
     loadedQuestions.forEach((item, index) => {
       const selected = document.querySelector('input[name="q_' + index + '"]:checked');
-      if (selected && parseInt(selected.value) === item.correct) {
+      const selectedVal = selected ? parseInt(selected.value) : -1;
+
+      if (selectedVal === item.correct) {
         score++;
       }
+
+      // تلوين الإجابة الصحيحة والخاطئة
+      const options = [item.opt1, item.opt2, item.opt3, item.opt4].filter(Boolean);
+      options.forEach((_, optIndex) => {
+        const lbl = document.getElementById('lbl_' + index + '_' + optIndex);
+        if (!lbl) return;
+
+        if (optIndex === item.correct) {
+          lbl.style.backgroundColor = '#dcfce7';
+          lbl.style.borderColor = '#16a34a';
+          lbl.style.color = '#15803d';
+          lbl.style.fontWeight = 'bold';
+          lbl.innerHTML += ' <span style="float:left;">✔ الإجابة الصحيحة</span>';
+        } else if (optIndex === selectedVal && selectedVal !== item.correct) {
+          lbl.style.backgroundColor = '#fee2e2';
+          lbl.style.borderColor = '#dc2626';
+          lbl.style.color = '#b91c1c';
+          lbl.innerHTML += ' <span style="float:left;">❌ إجابتك (خطأ)</span>';
+        }
+      });
     });
 
+    // قفل جميع الاختيارات ومنع التعديل نهائياً
+    const allInputs = examForm.querySelectorAll('input[type="radio"]');
+    allInputs.forEach(input => {
+      input.disabled = true;
+    });
+
+    // إخفاء زر التسليم بعد الانتهاء
+    const submitBtn = examForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.style.display = 'none';
+
+    // عرض النتيجة النهائية
     const resultBox = document.getElementById('exam-result');
     resultBox.style.display = 'block';
     const msg = score >= loadedQuestions.length / 2 ? '🎉 أحسنت يا بطل! استمر في التفوق.' : '💪 حاول مرة أخرى بعد مراجعة الحصة!';
@@ -279,4 +315,3 @@ if (examForm && questionsContainer) {
     resultBox.scrollIntoView({ behavior: 'smooth' });
   });
 }
-
