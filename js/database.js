@@ -1,5 +1,5 @@
 // 1. إعدادات الاتصال بـ Supabase
-const SUPABASE_URL = "https://supabase.co"; 
+const SUPABASE_URL = "https://bnkkgjqhtbrtmgeeesdg.supabase.co"; 
 const SUPABASE_KEY = "sb_publishable_0Ov4SmgSBwPj5oHv0_kr7A_mwlbtVKO";
 
 // 2. تهيئة الاتصال بقاعدة البيانات السحابية
