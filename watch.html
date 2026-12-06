@@ -32,5 +32,33 @@
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
+
+
+<script>
+function fixAllYouTubeVideos() {
+    const iframes = document.querySelectorAll('iframe');
+    
+    iframes.forEach(iframe => {
+        let url = iframe.src;
+        if (!url) return;
+
+        if ((url.includes('youtube.com') || url.includes('youtu.be')) && !url.includes('/embed/')) {
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regExp);
+            
+            if (match && match[1]) {
+                iframe.src = "https://youtube.com" + match[1] + "?rel=0&modestbranding=1";
+            }
+        }
+    });
+}
+
+window.addEventListener('DOMContentLoaded', fixAllYouTubeVideos);
+
+const observer = new MutationObserver(fixAllYouTubeVideos);
+observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+</script>
+
+  
 </body>
 </html>
