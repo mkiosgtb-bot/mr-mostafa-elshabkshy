@@ -363,3 +363,31 @@ if (examForm && questionsContainer) {
     resultBox.scrollIntoView({ behavior: 'smooth' });
   });
 }
+
+
+
+
+
+
+// يشتغل في كل الصفحات ما عدا صفحة الأدمن
+if (!window.location.href.includes('admin')) {
+    
+    // 1. منع الكليك يمين
+    document.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+    });
+
+    // 2. منع اختصارات الكيبورد لفتح الـ Inspect
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'F12') {
+            e.preventDefault();
+        }
+        if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) {
+            e.preventDefault();
+        }
+        if (e.ctrlKey && (e.key === 'U' || e.key === 'u')) {
+            e.preventDefault();
+        }
+    });
+
+}
