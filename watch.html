@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
   <style>
-    /* حماية المحتوى ومنع التحديد */
     body {
       user-select: none;
       -webkit-user-select: none;
@@ -31,17 +30,28 @@
       height: 100%;
       border: 0;
       display: block;
-      visibility: visible !important;
-      opacity: 1 !important;
+    }
+
+    /* تغطية وحظر زرار الفتح الخارجي في Google Drive فوق على اليمين */
+    .drive-popout-blocker {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 65px;
+      height: 65px;
+      background: #000000;
+      z-index: 25;
+      border-bottom-left-radius: 12px;
+      pointer-events: auto;
     }
 
     /* العلامة المائية المتحركة باسم ورقم الطالب */
     #student-watermark {
       position: absolute;
-      z-index: 20;
+      z-index: 30;
       pointer-events: none;
-      background: rgba(15, 23, 42, 0.45);
-      color: rgba(255, 255, 255, 0.72);
+      background: rgba(15, 23, 42, 0.55);
+      color: rgba(255, 255, 255, 0.8);
       padding: 4px 12px;
       border-radius: 6px;
       font-size: 0.85rem;
@@ -51,6 +61,15 @@
       top: 15%;
       left: 15%;
       white-space: nowrap;
+    }
+
+    /* تنسيق وضع ملء الشاشة */
+    .video-container:fullscreen,
+    .video-container:-webkit-full-screen {
+      padding-bottom: 0;
+      height: 100vh;
+      width: 100vw;
+      border-radius: 0;
     }
 
     /* درع التعتيم عند محاولة التصوير أو الخروج من الصفحة */
@@ -91,7 +110,11 @@
       <h2 id="lesson-title" style="margin-bottom:16px; color:var(--primary);">جاري تحميل الحصة...</h2>
       
       <div class="video-container" id="video-box">
+        <!-- حظر زرار الفتح في درايف -->
+        <div class="drive-popout-blocker" title="المشاهدة متاحة داخل المنصة فقط"></div>
+        <!-- العلامة المائية -->
         <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
+        
         <iframe 
           id="lesson-video" 
           src="" 
@@ -102,7 +125,8 @@
         </iframe>
       </div>
 
-      <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:20px;">
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px;">
+        <button type="button" onclick="toggleFullScreenVideo()" class="btn">⛶ تكبير الشاشة (ملء الشاشة)</button>
         <a id="lesson-pdf" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="display:none;">📥 تحميل مذكرة الحصة (PDF)</a>
         <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
       </div>
@@ -121,6 +145,24 @@
   <script>
     const shield = document.getElementById('anti-screenshot-shield');
     const watermark = document.getElementById('student-watermark');
+    const videoBox = document.getElementById('video-box');
+
+    // زرار تكبير الشاشة مع الإبقاء على العلامة المائية وحظر زرار درايف
+    function toggleFullScreenVideo() {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (videoBox.requestFullscreen) {
+          videoBox.requestFullscreen();
+        } else if (videoBox.webkitRequestFullscreen) {
+          videoBox.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
 
     function showShield() {
       shield.style.display = 'flex';
@@ -150,12 +192,10 @@
 
     // 2. منع أزرار السكرين شوت وأدوات المطورين
     document.addEventListener('keydown', function (e) {
-      // زر PrintScreen
       if (e.key === 'PrintScreen') {
         navigator.clipboard && navigator.clipboard.writeText('');
         showShield();
       }
-      // اختصار قص الشاشة في ويندوز Win + Shift + S أو أدوات المطورين
       if (
         (e.metaKey && e.shiftKey && (e.key === 'S' || e.key === 's')) ||
         (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) ||
@@ -167,7 +207,7 @@
       }
     });
 
-    // 3. تعتيم الشاشة تلقائياً عند فقدان التركيز (فتح أداة تصوير خارجية)
+    // 3. تعتيم الشاشة تلقائياً عند فقدان التركيز
     window.addEventListener('blur', function () {
       showShield();
     });
@@ -178,3 +218,4 @@
   </script>
 </body>
 </html>
+
