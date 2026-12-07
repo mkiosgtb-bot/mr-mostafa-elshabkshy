@@ -19,10 +19,13 @@ async function renderCourses(stageFilter = 'all') {
   
   coursesList.innerHTML = filtered.length ? filtered.map(c => 
     '<div class="card">' +
-      '<span class="badge">' + c.grade + '</span>' +
+     '<span class="badge">' + c.grade + '</span>' +
       '<h3 style="margin:15px 0 10px;">' + c.title + '</h3>' +
-      '<p style="font-weight:bold; color:#2563eb; margin-bottom:15px;">اشتراك الشهر: ' + c.price + ' جنيه</p>' +
-      '<a href="course-details.html?id=' + c.id + '" class="btn">مشاهدة / تفعيل الشهر</a>' +
+      (isFree 
+        ? '<p style="font-weight:bold; color:#16a34a; margin-bottom:15px;">🎁 حصة مجانية للجميع</p>'
+        : '<p style="font-weight:bold; color:#2563eb; margin-bottom:15px;">اشتراك الشهر: ' + c.price + ' جنيه</p>'
+      ) +
+      '<a href="course-details.html?id=' + c.id + '" class="btn">' + (isFree ? 'مشاهدة الحصة مجاناً' : 'مشاهدة / تفعيل الشهر') + '</a>' +
     '</div>'
   ).join('') : '<p style="text-align:center; grid-column:1/-1;">لا توجد حصص مضافة لهذه المرحلة حالياً.</p>';
 }
