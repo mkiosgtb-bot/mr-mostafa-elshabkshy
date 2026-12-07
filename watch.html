@@ -4,100 +4,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
+  <title>الامتحان الإلكتروني | منصة أ/ مصطفى الشبكشي</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
-  <style>
-    .video-container.ios-fullscreen {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      padding-bottom: 0;
-      z-index: 9999;
-      border-radius: 0;
-      margin: 0;
-      background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .video-container.ios-fullscreen iframe {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      max-height: 100vh;
-    }
-
-    #close-ios-fs {
-      display: none;
-      position: fixed;
-      top: 15px;
-      left: 15px;
-      z-index: 10000;
-      background: rgba(220, 38, 38, 0.9);
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .video-container.ios-fullscreen #close-ios-fs {
-      display: block;
-    }
-  </style>
 </head>
 <body>
   <nav>
     <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
     <ul class="nav-links">
-      <li><a href="dashboard.html">العودة لمنصتي</a></li>
+      <li><a href="courses.html">الكورسات</a></li>
+      <li><a href="dashboard.html" class="btn btn-accent">منصتي</a></li>
     </ul>
   </nav>
 
-  <div class="container">
-    <h2 id="lesson-title" style="margin-bottom:15px;">عنوان الحصة</h2>
-    
-    <div class="video-container" id="video-box">
-      <button type="button" id="close-ios-fs" onclick="toggleFullScreenVideo()">✖ تصغير الشاشة</button>
-      <iframe id="lesson-video" src="" allowfullscreen></iframe>
-    </div>
-
-    <div style="display:flex; gap:15px; flex-wrap:wrap;">
-      <button type="button" onclick="toggleFullScreenVideo()" class="btn">⛶ تكبير الشاشة</button>
-      <a id="lesson-pdf" href="#" target="_blank" class="btn">📥 تحميل مذكرة الحصة (PDF)</a>
-      <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
-    </div>
+  <div class="container" style="max-width:850px;">
+    <h2 id="exam-page-title" class="section-title">اختبار تقييم المستوى - أ/ مصطفى الشبكشي</h2>
+    <form id="exam-form">
+      <div id="questions-container"></div>
+      <button type="submit" class="btn" style="width:100%; font-size:1.15rem; padding:14px;">✅ إنهاء الامتحان وعرض النتيجة</button>
+    </form>
+    <div id="exam-result" class="card" style="display:none; margin-top:25px; text-align:center;"></div>
   </div>
 
-   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <footer>
+    <p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p>
+  </footer>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
-
-  <script>
-    function toggleFullScreenVideo() {
-      const videoBox = document.getElementById('video-box');
-
-      if (document.fullscreenElement || document.webkitFullscreenElement || videoBox.classList.contains('ios-fullscreen')) {
-        videoBox.classList.remove('ios-fullscreen');
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        return;
-      }
-
-      if (videoBox.requestFullscreen) {
-        videoBox.requestFullscreen().catch(() => videoBox.classList.add('ios-fullscreen'));
-      } else if (videoBox.webkitRequestFullscreen) {
-        videoBox.webkitRequestFullscreen();
-      } else {
-        videoBox.classList.add('ios-fullscreen');
-      }
-    }
-  </script>
 </body>
 </html>
 
