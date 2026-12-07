@@ -2,34 +2,35 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>لوحة تحكم المدرس | أ/ مصطفى الشبكشي</title>
-  
-    <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
   <link rel="stylesheet" href="css/style.css">
-  
-
+  <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
   <script src="js/config.js"></script>
 </head>
 <body>
   <nav>
-    <a href="index.html" class="logo">∑ لوحة تحكم أ/ مصطفى</a>
+    <a href="index.html" class="logo">∑ لوحة تحكم أ/ مصطفى الشبكشي</a>
     <ul class="nav-links">
-      <li><a href="index.html">عرض الموقع</a></li>
+      <li><a href="courses.html">عرض الكورسات</a></li>
+      <li><a href="index.html" class="btn btn-accent">عرض الموقع</a></li>
     </ul>
   </nav>
 
   <div class="container">
+    <h2 class="section-title">إدارة المنصة التعليمية</h2>
+
     <div class="grid">
-      <!-- 1. إضافة كورس -->
+      <!-- 1. إضافة كورس / حصة فيديو + مذكرة PDF -->
       <div class="card">
-        <h3>➕ إضافة كورس / حصة جديدة</h3>
+        <h3>🎥 إضافة حصة فيديو جديدة</h3>
         <form id="add-course-form" style="margin-top:15px;">
           <div class="form-group">
-            <label>اسم الكورس</label>
-            <input type="text" id="c-title" required placeholder="مثال: مراجعة الجبر والهندسة">
+            <label>اسم الحصة / الكورس</label>
+            <input type="text" id="c-title" required placeholder="مثال: الدرس الأول - الجبر">
           </div>
           <div class="form-group">
-            <label>المرحلة الدراسية (تحدد مكان ظهور الكورس)</label>
+            <label>المرحلة الدراسية</label>
             <select id="c-stage" required>
               <option value="ابتدائي">المرحلة الابتدائية</option>
               <option value="إعدادي">المرحلة الإعدادية</option>
@@ -38,47 +39,88 @@
           </div>
           <div class="form-group">
             <label>الصف الدراسي بالتفصيل</label>
-            <input type="text" id="c-grade" required placeholder="مثال: الصف الرابع الابتدائي أو الثالث الثانوي">
+            <input type="text" id="c-grade" required placeholder="مثال: الصف الثالث الإعدادي">
           </div>
           <div class="form-group">
-            <label>السعر (جنيه)</label>
+            <label>السعر (جنيه) - اكتب 0 للحصة المجانية</label>
             <input type="number" id="c-price" required placeholder="100">
           </div>
           <div class="form-group">
-            <label>رابط الفيديو (Embed URL)</label>
-            <input type="url" id="c-video" required placeholder="https://youtube.com...">
+            <label>رابط الفيديو (جوجل درايف أو يوتيوب مباشرة)</label>
+            <input type="url" id="c-video" required placeholder="ضع رابط درايف أو يوتيوب هنا مباشرة...">
           </div>
-          <button type="submit" class="btn">نشر الكورس على المنصة</button>
+          <div class="form-group">
+            <label>رابط مذكرة الحصة PDF (اختياري - جوجل درايف أو رابط مباشر)</label>
+            <input type="url" id="c-pdf" placeholder="ضع رابط المذكرة PDF هنا إن وجد...">
+          </div>
+          <button type="submit" class="btn" style="width:100%;">نشر الكورس على المنصة</button>
         </form>
       </div>
 
-      <!-- 2. إضافة سؤال -->
-      <div class="card">
-        <h3>📝 إضافة سؤال للامتحان</h3>
-        <form id="add-question-form" style="margin-top:15px;">
+      <!-- 2. إنشاء امتحان عام مستقل (حتى لو مفيش حصص) -->
+      <div class="card exam-card">
+        <h3>📋 إنشاء امتحان عام مستقل (بدون حصة فيديو)</h3>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">أنشئ امتحاناً مستقلاً لأي صف ثم أضف له الأسئلة بالصور أو الكتابة.</p>
+        <form id="add-standalone-exam-form" style="margin-top:15px;">
           <div class="form-group">
-            <label>اختر الحصة / الكورس التابع له السؤال</label>
-            <select id="q-course-id" required>
-              <option value="">جاري تحميل الحصص...</option>
+            <label>اسم الامتحان</label>
+            <input type="text" id="e-title" required placeholder="مثال: امتحان شامل على الوحدة الأولى">
+          </div>
+          <div class="form-group">
+            <label>المرحلة الدراسية</label>
+            <select id="e-stage" required>
+              <option value="ابتدائي">المرحلة الابتدائية</option>
+              <option value="إعدادي">المرحلة الإعدادية</option>
+              <option value="ثانوي">المرحلة الثانوية</option>
             </select>
           </div>
           <div class="form-group">
-            <label>السؤال</label>
-            <input type="text" id="q-text" required placeholder="إذا كانت د(س) = س² فإن دَ(3) = ...">
+            <label>الصف الدراسي بالتفصيل</label>
+            <input type="text" id="e-grade" required placeholder="مثال: الصف الأول الثانوي">
           </div>
-          <div class="form-group"><input type="text" id="opt1" required placeholder="الاختيار الأول"></div>
-          <div class="form-group"><input type="text" id="opt2" required placeholder="الاختيار الثاني"></div>
-          <div class="form-group"><input type="text" id="opt3" required placeholder="الاختيار الثالث"></div>
-          <div class="form-group"><input type="text" id="opt4" required placeholder="الاختيار الرابع"></div>
           <div class="form-group">
-            <label>رقم الإجابة الصحيحة (1 او 2 او 3 او 4)</label>
+            <label>السعر (جنيه) - اكتب 0 للامتحان المجاني</label>
+            <input type="number" id="e-price" required value="0" placeholder="0">
+          </div>
+          <button type="submit" class="btn btn-accent" style="width:100%;">إنشاء الامتحان العام</button>
+        </form>
+      </div>
+      <!-- 3. إضافة سؤال للامتحان (صورة أو كتابة) -->
+      <div class="card">
+        <h3>📝 إضافة سؤال للامتحان (صورة أو كتابة)</h3>
+        <form id="add-question-form" style="margin-top:15px;">
+          <div class="form-group">
+            <label>اختر الحصة أو الامتحان التابع له السؤال</label>
+            <select id="q-course-id" required>
+              <option value="">جاري تحميل الحصص والامتحانات...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>🖼️ رفع صورة السؤال من الجهاز / الموبايل (اختياري)</label>
+            <input type="file" id="q-image-file" accept="image/*">
+            <div id="q-image-preview"></div>
+          </div>
+          <div class="form-group">
+            <label>أو ضع رابط صورة السؤال من جوجل درايف (اختياري)</label>
+            <input type="url" id="q-image-url" placeholder="https://google.com...">
+          </div>
+          <div class="form-group">
+            <label>نص السؤال (اختياري إذا أرفقت صورة)</label>
+            <input type="text" id="q-text" placeholder="اكتب نص السؤال أو اتركه فارغاً للاكتفاء بالصورة...">
+          </div>
+          <div class="form-group"><input type="text" id="opt1" required placeholder="الاختيار الأول (1)"></div>
+          <div class="form-group"><input type="text" id="opt2" required placeholder="الاختيار الثاني (2)"></div>
+          <div class="form-group"><input type="text" id="opt3" required placeholder="الاختيار الثالث (3)"></div>
+          <div class="form-group"><input type="text" id="opt4" required placeholder="الاختيار الرابع (4)"></div>
+          <div class="form-group">
+            <label>رقم الإجابة الصحيحة (1 أو 2 أو 3 أو 4)</label>
             <input type="number" id="q-correct" min="1" max="4" required>
           </div>
-          <button type="submit" class="btn btn-accent">إضافة السؤال للامتحان</button>
+          <button type="submit" class="btn btn-accent" style="width:100%;">إضافة السؤال للامتحان</button>
         </form>
       </div>
 
-      <!-- 3. توليد أكواد الاشتراك -->
+      <!-- 4. توليد أكواد الاشتراك -->
       <div class="card">
         <h3>🔑 توليد أكواد اشتراك جديدة</h3>
         <div style="margin-top:15px;">
@@ -92,36 +134,35 @@
               <option value="100">100 كود</option>
             </select>
           </div>
-          <button type="button" id="generate-codes-btn" class="btn" onclick="handleGenerateCodes()">توليد الأكواد الآن</button>
+          <button type="button" id="generate-codes-btn" class="btn" style="width:100%;" onclick="handleGenerateCodes()">توليد الأكواد الآن</button>
           
           <div id="generated-codes-box" style="display:none; margin-top:15px;">
             <label>الأكواد الجديدة (جاهزة للنسخ):</label>
             <textarea id="generated-codes-list" rows="5" readonly style="width:100%; margin-top:5px; padding:10px; direction:ltr; font-family:monospace;"></textarea>
-            <button type="button" class="btn btn-accent" style="margin-top:8px;" onclick="copyGeneratedCodes()">📋 نسخ الأكواد</button>
+            <button type="button" class="btn btn-accent" style="margin-top:8px; width:100%;" onclick="copyGeneratedCodes()">📋 نسخ الأكواد</button>
           </div>
         </div>
       </div>
 
-      <!-- 4. إدارة وحذف الكورسات المنشورة -->
+      <!-- 5. إدارة وحذف الكورسات والامتحانات المنشورة -->
       <div class="card">
-        <h3>🗑️ إدارة وحذف الكورسات المنشورة</h3>
-        <div id="admin-courses-list" style="margin-top:15px;">
-          <p>جاري تحميل الكورسات...</p>
+        <h3>🗑️ إدارة الحصص والامتحانات المنشورة</h3>
+        <div id="admin-courses-list" style="margin-top:15px; max-height:420px; overflow-y:auto;">
+          <p>جاري تحميل المحتوى...</p>
         </div>
       </div>
     </div>
-
-    <div class="grid" style="margin-top:25px;">
-      <!-- 5. قائمة الطلاب المشتركين وأرقامهم -->
+    <div class="grid" style="margin-top:26px;">
+      <!-- 6. قائمة الطلاب المشتركين وأرقامهم -->
       <div class="card">
         <h3>📱 الطلاب المشتركين (أرقام الموبايلات)</h3>
         <button type="button" class="btn" style="margin-top:10px;" onclick="loadSubscribedStudents()">تحديث القائمة</button>
-        <div id="students-phones-list" style="margin-top:15px; max-height:300px; overflow-y:auto;">
+        <div id="students-phones-list" style="margin-top:15px; max-height:350px; overflow-y:auto;">
           <p>اضغط على تحديث لعرض أرقام المشتركين...</p>
         </div>
       </div>
 
-      <!-- 6. درجات الطلاب في الامتحانات -->
+      <!-- 7. درجات الطلاب في الامتحانات -->
       <div class="card">
         <h3>📊 درجات الطلاب في الامتحانات</h3>
         <button type="button" class="btn btn-accent" style="margin-top:10px;" onclick="loadExamResultsAdmin()">تحديث الدرجات</button>
@@ -132,7 +173,12 @@
     </div>
   </div>
 
- <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <footer>
+    <p>لوحة تحكم منصة أ/ مصطفى الشبكشي للرياضيات © 2026</p>
+  </footer>
+
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/database.js"></script>
   <script src="js/admin.js"></script>
   <script>
@@ -161,35 +207,38 @@
       alert('تم نسخ الأكواد بنجاح!');
     }
 
-    // عرض الكورسات في لوحة الأدمن
+    // عرض الكورسات والامتحانات في لوحة الأدمن
     async function loadAdminCoursesList() {
       const container = document.getElementById('admin-courses-list');
       const courses = await fetchCloudCourses();
 
       if (!courses || courses.length === 0) {
-        container.innerHTML = '<p>لا توجد كورسات منشورة حالياً.</p>';
+        container.innerHTML = '<p>لا يوجد محتوى منشور حالياً.</p>';
         return;
       }
 
-      container.innerHTML = courses.map(c => 
-        '<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #e2e8f0; gap:10px;">' +
+      container.innerHTML = courses.map(c => {
+        const isExam = c.video === '__EXAM_ONLY__';
+        const badgeText = isExam ? '📝 امتحان عام' : '🎥 حصة فيديو';
+        return '<div class="admin-item-row">' +
           '<div>' +
+            '<span style="font-size:12px; background:#e2e8f0; padding:2px 8px; border-radius:6px; font-weight:bold;">' + badgeText + '</span> ' +
             '<strong>' + c.title + '</strong>' +
-            '<div style="font-size:13px; color:#64748b;">' + c.stage + ' - ' + c.grade + ' (' + c.price + ' جنيه)</div>' +
+            '<div style="font-size:13px; color:#64748b; margin-top:4px;">' + c.stage + ' - ' + c.grade + ' (' + c.price + ' جنيه)</div>' +
           '</div>' +
-          '<button type="button" onclick="handleDeleteCourse(' + c.id + ', \'' + c.title + '\')" style="background:#dc2626; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">' +
+          '<button type="button" onclick="handleDeleteCourse(' + c.id + ', \'' + c.title.replace(/'/g, "\\'") + '\')" class="btn-danger-sm">' +
             '🗑️ حذف' +
           '</button>' +
-        '</div>'
-      ).join('');
+        '</div>';
+      }).join('');
     }
 
     async function handleDeleteCourse(courseId, courseTitle) {
-      if (!confirm('هل أنت متأكد من حذف كورس "' + courseTitle + '" نهائياً؟')) return;
+      if (!confirm('هل أنت متأكد من حذف "' + courseTitle + '" وجميع أسئلته نهائياً؟')) return;
       
       const success = await deleteCloudCourse(courseId);
       if (success) {
-        alert('✅ تم حذف الكورس بنجاح!');
+        alert('✅ تم الحذف بنجاح!');
         loadAdminCoursesList();
         if (typeof loadCoursesDropdown === 'function') loadCoursesDropdown();
       }
@@ -209,12 +258,12 @@
       }
 
       box.innerHTML = list.map(s => 
-        '<div style="padding:8px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+        '<div class="admin-item-row">' +
           '<div>' +
             '<strong>' + (s.student_phone || 'بدون رقم') + '</strong>' +
             '<div style="color:#2563eb; font-size:13px;">' + (s.stage_name || '') + ' (' + new Date(s.activated_at).toLocaleDateString('ar-EG') + ')</div>' +
           '</div>' +
-          '<button type="button" onclick="handleDeleteStudent(\'' + s.code + '\', \'' + (s.student_phone || 'بدون رقم') + '\')" style="background:#dc2626; color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">' +
+          '<button type="button" onclick="handleDeleteStudent(\'' + s.code + '\', \'' + (s.student_phone || 'بدون رقم') + '\')" class="btn-danger-sm">' +
             '🗑️ حذف' +
           '</button>' +
         '</div>'
@@ -243,13 +292,13 @@
       }
 
       box.innerHTML = results.map(r => 
-        '<div style="padding:10px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+        '<div class="admin-item-row">' +
           '<div>' +
             '<strong>' + (r.student_name || 'طالب') + '</strong> <span style="color:#64748b; font-size:13px;">(' + r.student_phone + ')</span>' +
             '<div style="font-size:13px; color:#1e293b; margin-top:3px;">📚 ' + (r.course_title || 'حصة #' + r.course_id) + '</div>' +
             '<div style="color:#16a34a; font-weight:bold; font-size:14px; margin-top:2px;">الدرجة: ' + r.score + ' من ' + r.total + ' <span style="color:#94a3b8; font-weight:normal; font-size:12px;">(' + new Date(r.submitted_at).toLocaleDateString('ar-EG') + ')</span></div>' +
           '</div>' +
-          '<button type="button" onclick="handleDeleteExamResult(' + r.id + ', \'' + (r.student_name || r.student_phone) + '\')" style="background:#dc2626; color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">' +
+          '<button type="button" onclick="handleDeleteExamResult(' + r.id + ', \'' + (r.student_name || r.student_phone).replace(/'/g, "\\'") + '\')" class="btn-danger-sm">' +
             '🗑️ إعادة' +
           '</button>' +
         '</div>'
