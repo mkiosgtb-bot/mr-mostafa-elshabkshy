@@ -17,17 +17,19 @@ async function renderCourses(stageFilter = 'all') {
   const all = await loadAllCourses();
   const filtered = stageFilter === 'all' ? all : all.filter(c => c.stage === stageFilter || (c.grade && c.grade.includes(stageFilter)));
   
-  coursesList.innerHTML = filtered.length ? filtered.map(c => 
-    '<div class="card">' +
-     '<span class="badge">' + c.grade + '</span>' +
+   coursesList.innerHTML = filtered.length ? filtered.map(c => {
+    const isFree = Number(c.price) === 0;
+    return '<div class="card">' +
+      '<span class="badge">' + c.grade + '</span>' +
       '<h3 style="margin:15px 0 10px;">' + c.title + '</h3>' +
       (isFree 
         ? '<p style="font-weight:bold; color:#16a34a; margin-bottom:15px;">🎁 حصة مجانية للجميع</p>'
         : '<p style="font-weight:bold; color:#2563eb; margin-bottom:15px;">اشتراك الشهر: ' + c.price + ' جنيه</p>'
       ) +
       '<a href="course-details.html?id=' + c.id + '" class="btn">' + (isFree ? 'مشاهدة الحصة مجاناً' : 'مشاهدة / تفعيل الشهر') + '</a>' +
-    '</div>'
-  ).join('') : '<p style="text-align:center; grid-column:1/-1;">لا توجد حصص مضافة لهذه المرحلة حالياً.</p>';
+    '</div>';
+  }).join('') : '<p style="text-align:center; grid-column:1/-1;">لا توجد حصص مضافة لهذه المرحلة حالياً.</p>';
+
 }
 
 function filterCourses(stage) {
