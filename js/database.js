@@ -1,11 +1,13 @@
+
 // 1. إعدادات الاتصال بـ Supabase
 const SUPABASE_URL = "https://bnkkgjqhtbrtmgeeesdg.supabase.co"; 
 const SUPABASE_KEY = "sb_publishable_0Ov4SmgSBwPj5oHv0_kr7A_mwlbtVKO";
 
+
 // 2. تهيئة الاتصال بقاعدة البيانات السحابية
 const cloudDB = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// 3. دالة جلب الكورسات للطلاب
+// 3. دالة جلب الكورسات والامتحانات للطلاب
 async function fetchCloudCourses() {
   const { data, error } = await cloudDB
     .from('courses')
@@ -22,7 +24,8 @@ async function fetchCloudCourses() {
 async function fetchCloudQuestions() {
   const { data, error } = await cloudDB
     .from('questions')
-    .select('*');
+    .select('*')
+    .order('id', { ascending: true });
   if (error) {
     console.error("خطأ في جلب الأسئلة:", error);
     return [];
@@ -105,8 +108,11 @@ async function isStageSubscribedCloud(studentPhone, stageName) {
   return data === true;
 }
 
-// 10. حذف كورس من قاعدة البيانات (للأدمن فقط)
+// 10. حذف كورس أو امتحان من قاعدة البيانات (للأدمن فقط)
 async function deleteCloudCourse(courseId) {
+  // حذف الأسئلة المرتبطة أولاً إن وجدت
+  await cloudDB.from('questions').delete().eq('course_id', courseId);
+
   const { error } = await cloudDB
     .from('courses')
     .delete()
@@ -114,7 +120,7 @@ async function deleteCloudCourse(courseId) {
 
   if (error) {
     console.error("خطأ في حذف الكورس:", error);
-    alert("حدث خطأ أثناء حذف الكورس: " + error.message);
+    alert("حدث خطأ أثناء الحذف: " + error.message);
     return false;
   }
   return true;
