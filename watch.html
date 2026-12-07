@@ -2,63 +2,42 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
-    <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
-  
   <link rel="stylesheet" href="css/style.css">
-  
-
+  <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
 </head>
 <body>
   <nav>
     <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
     <ul class="nav-links">
-      <li><a href="dashboard.html">العودة لمنصتي</a></li>
+      <li><a href="courses.html">الكورسات</a></li>
+      <li><a href="dashboard.html" class="btn btn-accent">العودة لمنصتي</a></li>
     </ul>
   </nav>
 
   <div class="container">
-    <h2 id="lesson-title" style="margin-bottom:15px;">عنوان الحصة</h2>
-    <div class="video-container">
-      <iframe id="lesson-video" src="" allowfullscreen></iframe>
-    </div>
-    <div style="display:flex; gap:15px; flex-wrap:wrap;">
-      <a id="lesson-pdf" href="#" target="_blank" class="btn">📥 تحميل مذكرة الحصة (PDF)</a>
-      <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
+    <div class="video-wrapper">
+      <h2 id="lesson-title" style="margin-bottom:16px; color:var(--primary);">جاري تحميل الحصة...</h2>
+      <div class="video-container">
+        <iframe id="lesson-video" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      </div>
+      <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:20px;">
+        <a id="lesson-pdf" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="display:none;">📥 تحميل مذكرة الحصة (PDF)</a>
+        <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
+      </div>
     </div>
   </div>
 
-    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <footer>
+    <p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p>
+  </footer>
+
+ 
+  
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
-
-
-<script>
-function fixAllYouTubeVideos() {
-    const iframes = document.querySelectorAll('iframe');
-    
-    iframes.forEach(iframe => {
-        let url = iframe.src;
-        if (!url) return;
-
-        if ((url.includes('youtube.com') || url.includes('youtu.be')) && !url.includes('/embed/')) {
-            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-            const match = url.match(regExp);
-            
-            if (match && match[1]) {
-                iframe.src = "https://youtube.com" + match[1] + "?rel=0&modestbranding=1";
-            }
-        }
-    });
-}
-
-window.addEventListener('DOMContentLoaded', fixAllYouTubeVideos);
-
-const observer = new MutationObserver(fixAllYouTubeVideos);
-observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
-</script>
-
-  
 </body>
 </html>
