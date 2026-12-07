@@ -2,23 +2,23 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>تسجيل الدخول | منصة أ/ مصطفى الشبكشي</title>
-    <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
   <link rel="stylesheet" href="css/style.css">
-  
-
+  <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
 </head>
 <body>
   <nav>
     <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
     <ul class="nav-links">
       <li><a href="index.html">الرئيسية</a></li>
-      <li><a href="courses.html">الكورسات</a></li>
+      <li><a href="courses.html">الكورسات والامتحانات</a></li>
     </ul>
   </nav>
 
   <div class="form-box">
-    <h2 style="text-align:center; margin-bottom:20px;">دخول الطلاب</h2>
+    <h2 style="text-align:center; margin-bottom:8px; color:var(--primary);">دخول الطلاب</h2>
+    <p style="text-align:center; color:var(--text-muted); margin-bottom:22px; font-size:0.95rem;">سجل بياناتك لمتابعة حصصك وامتحاناتك</p>
     <form id="login-form">
       <div class="form-group">
         <label>اسم الطالب ثلاثي</label>
@@ -50,11 +50,16 @@
       </div>
       <button type="submit" class="btn" style="width:100%;">دخول إلى المنصة</button>
     </form>
-    <p style="text-align:center; margin-top:15px; font-size:0.9rem;">
-      هل أنت المدرس؟ <a href="#" onclick="adminLogin()">ادخل للوحة التحكم</a>
+    <p style="text-align:center; margin-top:18px; font-size:0.9rem; color:var(--text-muted);">
+      هل أنت المدرس؟ <a href="#" onclick="adminLogin()" style="color:var(--secondary); font-weight:700;">ادخل للوحة التحكم</a>
     </p>
   </div>
 
+  <footer>
+    <p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p>
+  </footer>
+
+  
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
