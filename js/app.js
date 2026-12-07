@@ -59,10 +59,11 @@ if (detailBox) {
       return;
     }
     
-    if (await isStageSubscribed(course.stage)) {
+        if (Number(course.price) === 0 || await isStageSubscribed(course.stage)) {
       window.location.href = 'watch.html?id=' + course.id;
       return;
     }
+
 
     detailBox.innerHTML = 
       '<span class="badge">' + course.grade + ' (' + course.stage + ')</span>' +
