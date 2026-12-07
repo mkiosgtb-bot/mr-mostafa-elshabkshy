@@ -207,11 +207,12 @@ if (videoFrame) {
       return;
     }
 
-    if (!(await isStageSubscribed(course.stage))) {
+      if (Number(course.price) !== 0 && !(await isStageSubscribed(course.stage))) {
       alert('⚠️ يجب تفعيل اشتراك الشهر لهذه المرحلة أولاً!');
       window.location.href = 'course-details.html?id=' + course.id;
       return;
     }
+
 
     const titleEl = document.getElementById('lesson-title');
     if (titleEl) titleEl.innerText = course.title;
