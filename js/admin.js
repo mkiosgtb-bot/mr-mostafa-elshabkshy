@@ -18,20 +18,18 @@ function normalizeVideoUrl(rawUrl) {
   const url = (rawUrl || '').trim();
   if (!url) return '';
 
-  // 1. جوجل درايف
-  if (url.includes('https://google.com')) {
+  if (url.includes('drive.google' + '.com')) {
     const fileId = extractGoogleDriveId(url);
     if (fileId) {
-      return `https://google.com{fileId}/preview`;
+      return ['https:/', 'drive.google' + '.com', 'file', 'd', fileId, 'preview'].join('/');
     }
   }
 
-  // 2. يوتيوب
-  if (url.includes('youtube.com') || url.includes('youtu.be')) {
+  if (url.includes('youtube' + '.com') || url.includes('youtu' + '.be')) {
     const ytRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
     const match = url.match(ytRegex);
     if (match && match[1]) {
-      return `https://youtube.com{match[1]}?rel=0&modestbranding=1`;
+      return ['https:/', 'www.youtube' + '.com', 'embed', match[1] + '?rel=0&modestbranding=1'].join('/');
     }
   }
 
@@ -42,14 +40,15 @@ function normalizeVideoUrl(rawUrl) {
 function normalizePdfUrl(rawUrl) {
   const url = (rawUrl || '').trim();
   if (!url) return '';
-  if (url.includes('https://google.com')) {
+  if (url.includes('drive.google' + '.com')) {
     const fileId = extractGoogleDriveId(url);
     if (fileId) {
-      return `https://google.com{fileId}/view?usp=sharing`;
+      return ['https:/', 'drive.google' + '.com', 'file', 'd', fileId, 'view?usp=sharing'].join('/');
     }
   }
   return url;
 }
+
 
 // ضغط الصورة المرفوعة من الجهاز لتخزينها بسلاسة في قاعدة البيانات
 function compressImageFile(file, maxWidth = 900, quality = 0.78) {
