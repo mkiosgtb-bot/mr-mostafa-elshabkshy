@@ -19,7 +19,6 @@
       overflow: hidden;
       border-radius: 12px;
       background: #000;
-      transform: translateZ(0);
     }
 
     .video-container iframe {
@@ -51,7 +50,7 @@
       z-index: 30;
       pointer-events: none;
       background: rgba(15, 23, 42, 0.55);
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.85);
       padding: 4px 12px;
       border-radius: 6px;
       font-size: 0.85rem;
@@ -72,7 +71,7 @@
       border-radius: 0;
     }
 
-    /* درع التعتيم عند محاولة التصوير أو الخروج من الصفحة */
+    /* درع التعتيم عند ضغط أزرار التصوير على الكيبورد */
     #anti-screenshot-shield {
       display: none;
       position: fixed;
@@ -92,8 +91,8 @@
 
   <!-- درع حماية الشاشة -->
   <div id="anti-screenshot-shield">
-    <h1 style="font-size:2.2rem; margin-bottom:12px;">⚠️ محتوى محمي بحقوق الملكية</h1>
-    <p style="color:#e2e8f0; font-size:1.15rem; max-width:500px;">غير مسموح بالتقاط صور للشاشة أو تسجيل الفيديو. تم تسجيل بيانات حسابك لحماية حقوق منصة أ/ مصطفى الشبكشي.</p>
+    <h1 style="font-size:2rem; margin-bottom:12px;">⚠️ محتوى محمي بحقوق الملكية</h1>
+    <p style="color:#e2e8f0; font-size:1.1rem; max-width:500px;">غير مسموح بالتقاط صور للشاشة أو تسجيل الفيديو. تم تسجيل بيانات حسابك لحماية حقوق منصة أ/ مصطفى الشبكشي.</p>
     <button onclick="hideShield()" class="btn btn-accent" style="margin-top:22px;">العودة لمشاهدة الحصة</button>
   </div>
 
@@ -137,7 +136,7 @@
     <p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p>
   </footer>
 
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
@@ -147,7 +146,7 @@
     const watermark = document.getElementById('student-watermark');
     const videoBox = document.getElementById('video-box');
 
-    // زرار تكبير الشاشة مع الإبقاء على العلامة المائية وحظر زرار درايف
+    // زرار تكبير الشاشة
     function toggleFullScreenVideo() {
       if (!document.fullscreenElement && !document.webkitFullscreenElement) {
         if (videoBox.requestFullscreen) {
@@ -190,7 +189,7 @@
       }, 3500);
     })();
 
-    // 2. منع أزرار السكرين شوت وأدوات المطورين
+    // 2. منع أزرار السكرين شوت وأدوات المطورين على الكمبيوتر
     document.addEventListener('keydown', function (e) {
       if (e.key === 'PrintScreen') {
         navigator.clipboard && navigator.clipboard.writeText('');
@@ -206,16 +205,8 @@
         showShield();
       }
     });
-
-    // 3. تعتيم الشاشة تلقائياً عند فقدان التركيز
-    window.addEventListener('blur', function () {
-      showShield();
-    });
-
-    window.addEventListener('focus', function () {
-      setTimeout(hideShield, 600);
-    });
   </script>
 </body>
 </html>
+
 
