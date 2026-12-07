@@ -29,7 +29,6 @@ async function renderCourses(stageFilter = 'all') {
       '<a href="course-details.html?id=' + c.id + '" class="btn">' + (isFree ? 'مشاهدة الحصة مجاناً' : 'مشاهدة / تفعيل الشهر') + '</a>' +
     '</div>';
   }).join('') : '<p style="text-align:center; grid-column:1/-1;">لا توجد حصص مضافة لهذه المرحلة حالياً.</p>';
-
 }
 
 function filterCourses(stage) {
