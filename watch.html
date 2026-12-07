@@ -6,8 +6,78 @@
   <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
+  <style>
+    /* حماية المحتوى ومنع التحديد */
+    body {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #000;
+      transform: translateZ(0);
+    }
+
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+
+    /* العلامة المائية المتحركة باسم ورقم الطالب */
+    #student-watermark {
+      position: absolute;
+      z-index: 20;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.45);
+      color: rgba(255, 255, 255, 0.72);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      transition: top 2.5s ease-in-out, left 2.5s ease-in-out;
+      top: 15%;
+      left: 15%;
+      white-space: nowrap;
+    }
+
+    /* درع التعتيم عند محاولة التصوير أو الخروج من الصفحة */
+    #anti-screenshot-shield {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #050811;
+      color: #f59e0b;
+      z-index: 99999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 25px;
+    }
+  </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
+
+  <!-- درع حماية الشاشة -->
+  <div id="anti-screenshot-shield">
+    <h1 style="font-size:2.2rem; margin-bottom:12px;">⚠️ محتوى محمي بحقوق الملكية</h1>
+    <p style="color:#e2e8f0; font-size:1.15rem; max-width:500px;">غير مسموح بالتقاط صور للشاشة أو تسجيل الفيديو. تم تسجيل بيانات حسابك لحماية حقوق منصة أ/ مصطفى الشبكشي.</p>
+    <button onclick="hideShield()" class="btn btn-accent" style="margin-top:22px;">العودة لمشاهدة الحصة</button>
+  </div>
+
   <nav>
     <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
     <ul class="nav-links">
@@ -19,9 +89,19 @@
   <div class="container">
     <div class="video-wrapper">
       <h2 id="lesson-title" style="margin-bottom:16px; color:var(--primary);">جاري تحميل الحصة...</h2>
-      <div class="video-container">
-        <iframe id="lesson-video" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      
+      <div class="video-container" id="video-box">
+        <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
+        <iframe 
+          id="lesson-video" 
+          src="" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" 
+          allowfullscreen 
+          webkitallowfullscreen 
+          mozallowfullscreen>
+        </iframe>
       </div>
+
       <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:20px;">
         <a id="lesson-pdf" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="display:none;">📥 تحميل مذكرة الحصة (PDF)</a>
         <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
@@ -33,11 +113,68 @@
     <p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p>
   </footer>
 
- 
-  
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
+
+  <script>
+    const shield = document.getElementById('anti-screenshot-shield');
+    const watermark = document.getElementById('student-watermark');
+
+    function showShield() {
+      shield.style.display = 'flex';
+    }
+
+    function hideShield() {
+      shield.style.display = 'none';
+    }
+
+    // 1. تشغيل العلامة المائية المتحركة باسم ورقم الطالب
+    (function initWatermark() {
+      try {
+        const st = JSON.parse(localStorage.getItem('current_student'));
+        if (st && watermark) {
+          watermark.innerText = `${st.name} | ${st.phone}`;
+        }
+      } catch (e) {}
+
+      setInterval(() => {
+        if (!watermark) return;
+        const randomTop = Math.floor(Math.random() * 72) + 8;
+        const randomLeft = Math.floor(Math.random() * 60) + 8;
+        watermark.style.top = randomTop + '%';
+        watermark.style.left = randomLeft + '%';
+      }, 3500);
+    })();
+
+    // 2. منع أزرار السكرين شوت وأدوات المطورين
+    document.addEventListener('keydown', function (e) {
+      // زر PrintScreen
+      if (e.key === 'PrintScreen') {
+        navigator.clipboard && navigator.clipboard.writeText('');
+        showShield();
+      }
+      // اختصار قص الشاشة في ويندوز Win + Shift + S أو أدوات المطورين
+      if (
+        (e.metaKey && e.shiftKey && (e.key === 'S' || e.key === 's')) ||
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) ||
+        (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's')) ||
+        e.key === 'F12'
+      ) {
+        e.preventDefault();
+        showShield();
+      }
+    });
+
+    // 3. تعتيم الشاشة تلقائياً عند فقدان التركيز (فتح أداة تصوير خارجية)
+    window.addEventListener('blur', function () {
+      showShield();
+    });
+
+    window.addEventListener('focus', function () {
+      setTimeout(hideShield, 600);
+    });
+  </script>
 </body>
 </html>
