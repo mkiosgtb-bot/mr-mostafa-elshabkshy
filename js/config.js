@@ -3,9 +3,10 @@ const PLATFORM_CONFIG = {
   supportPhone: "01000000000", // ضع رقم الواتساب هنا
   vodafoneCash: "01000000000", // ضع رقم فودافون كاش هنا
 
-  // قائمة 300 كود سري جاهز للتوزيع على الطلاب
-validCodes: [],
+  // الأكواد يتم إدارتها أونلاين من Supabase
+  validCodes: [],
 };
+
 
 
 
