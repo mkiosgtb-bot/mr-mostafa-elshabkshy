@@ -20,6 +20,7 @@ function getPlayableVideoUrl(rawUrl) {
   const url = (rawUrl || '').trim();
   if (!url) return '';
 
+  // جوجل درايف
   if (url.includes('https://google.com')) {
     const fileId = extractDriveId(url);
     if (fileId) {
@@ -27,6 +28,7 @@ function getPlayableVideoUrl(rawUrl) {
     }
   }
 
+  // يوتيوب
   if (url.includes('youtube.com') || url.includes('youtu.be')) {
     const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
     const match = url.match(regExp);
