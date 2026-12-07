@@ -2,179 +2,34 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
   <link rel="stylesheet" href="css/style.css">
+  
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
-  <style>
-    .video-container {
-      position: relative;
-      padding-bottom: 56.25%;
-      height: 0;
-      overflow: hidden;
-      border-radius: 12px;
-      background: #000;
-      margin-bottom: 20px;
-    }
-
-    .video-container iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    #student-watermark {
-      position: absolute;
-      z-index: 10;
-      pointer-events: none;
-      background: rgba(15, 23, 42, 0.5);
-      color: rgba(255, 255, 255, 0.8);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      transition: top 2.5s ease-in-out, left 2.5s ease-in-out;
-      top: 15%;
-      left: 15%;
-      white-space: nowrap;
-    }
-  </style>
 </head>
-<body oncontextmenu="return false;">
+<body>
   <nav>
     <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
     <ul class="nav-links">
-      <li><a href="courses.html">الكورسات</a></li>
-      <li><a href="dashboard.html" class="btn btn-accent">العودة لمنصتي</a></li>
+      <li><a href="dashboard.html">العودة لمنصتي</a></li>
     </ul>
   </nav>
 
   <div class="container">
-    <div class="video-wrapper">
-      <h2 id="lesson-title" style="margin-bottom:15px; color:var(--primary);">جاري تحميل الحصة...</h2>
-      
-      <div class="video-container">
-        <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
-        <iframe id="lesson-video" src="" allowfullscreen></iframe>
-      </div>
-
-      <div style="display:flex; gap:15px; flex-wrap:wrap;">
-        <a id="lesson-pdf" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="display:none;">📥 تحميل مذكرة الحصة (PDF)</a>
-        <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
-      </div>
+    <h2 id="lesson-title" style="margin-bottom:15px;">عنوان الحصة</h2>
+    <div class="video-container">
+      <iframe id="lesson-video" src="" allowfullscreen></iframe>
+    </div>
+    <div style="display:flex; gap:15px; flex-wrap:wrap;">
+      <a id="lesson-pdf" href="#" target="_blank" class="btn">📥 تحميل مذكرة الحصة (PDF)</a>
+      <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
     </div>
   </div>
 
-  <footer>
-    <p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p>
-  </footer>
-
-   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
-  <script>
-    // تشغيل العلامة المائية
-    const watermark = document.getElementById('student-watermark');
-    try {
-      const st = JSON.parse(localStorage.getItem('current_student'));
-      if (st && watermark) watermark.innerText = `${st.name} | ${st.phone}`;
-    } catch (e) {}
-
-    setInterval(() => {
-      if (!watermark) return;
-      watermark.style.top = (Math.floor(Math.random() * 70) + 10) + '%';
-      watermark.style.left = (Math.floor(Math.random() * 55) + 10) + '%';
-    }, 3500);
-
-    // تحويل رابط الفيديو (درايف أو يوتيوب)
-    function formatVideoLink(rawUrl) {
-      const url = (rawUrl || '').trim();
-      if (!url) return '';
-      if (url.includes('https://google.com')) {
-        const m = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-        if (m && m[1]) return `https://google.com{m[1]}/preview`;
-      }
-      if (url.includes('youtube.com') || url.includes('youtu.be')) {
-        const m = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
-        if (m && m[1]) return `https://youtube.com{m[1]}?rel=0&modestbranding=1`;
-      }
-      return url;
-    }
-
-    // تحميل بيانات الحصة وعرضها فوراً
-    (async function initWatchPage() {
-      const titleEl = document.getElementById('lesson-title');
-      const videoFrame = document.getElementById('lesson-video');
-      const pdfBtn = document.getElementById('lesson-pdf');
-      const examBtn = document.getElementById('lesson-exam-btn');
-
-      try {
-        const currentStudent = JSON.parse(localStorage.getItem('current_student'));
-        if (!currentStudent || !currentStudent.phone) {
-          alert('⚠️ يجب تسجيل الدخول برقم هاتفك أولاً لمشاهدة الحصة!');
-          window.location.href = 'login.html';
-          return;
-        }
-
-        const params = new URLSearchParams(window.location.search);
-        const id = parseInt(params.get('id'));
-        if (!id) {
-          titleEl.innerText = 'رابط الحصة غير صحيح';
-          return;
-        }
-
-        const courses = await fetchCloudCourses();
-        const course = (courses || []).find(c => c.id === id);
-
-        if (!course) {
-          titleEl.innerText = 'الحصة غير موجودة';
-          return;
-        }
-
-        if (Number(course.price) !== 0) {
-          const subscribed = await isStageSubscribedCloud(currentStudent.phone, course.stage);
-          if (!subscribed) {
-            alert('⚠️ يجب تفعيل اشتراك الشهر لهذه المرحلة أولاً!');
-            window.location.href = `course-details.html?id=${course.id}`;
-            return;
-          }
-        }
-
-        const raw = (course.video || '').trim();
-        if (raw === '__EXAM_ONLY__') {
-          window.location.href = `exam.html?course_id=${course.id}`;
-          return;
-        }
-
-        const parts = raw.split('|PDF|');
-        const videoUrl = formatVideoLink(parts[0] || '');
-        let pdfUrl = (parts[1] || '').trim();
-
-        if (pdfUrl && pdfUrl.includes('https://google.com')) {
-          const m = pdfUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || pdfUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-          if (m && m[1]) pdfUrl = `https://google.com{m[1]}/view?usp=sharing`;
-        }
-
-        titleEl.innerText = course.title;
-        videoFrame.src = videoUrl;
-
-        if (pdfUrl && pdfBtn) {
-          pdfBtn.href = pdfUrl;
-          pdfBtn.style.display = 'inline-flex';
-        }
-        if (examBtn) {
-          examBtn.href = `exam.html?course_id=${course.id}`;
-        }
-      } catch (err) {
-        console.error(err);
-        titleEl.innerText = 'حدث خطأ في الاتصال، يرجى تحديث الصفحة';
-      }
-    })();
-  </script>
+  <script src="js/app.js"></script>
 </body>
 </html>
-
 
