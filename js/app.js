@@ -21,19 +21,19 @@ function getPlayableVideoUrl(rawUrl) {
   if (!url) return '';
 
   // جوجل درايف
-  if (url.includes('https://google.com')) {
+  if (url.includes('drive.google' + '.com')) {
     const fileId = extractDriveId(url);
     if (fileId) {
-      return `https://google.com{fileId}/preview`;
+      return ['https:/', 'drive.google' + '.com', 'file', 'd', fileId, 'preview'].join('/');
     }
   }
 
   // يوتيوب
-  if (url.includes('youtube.com') || url.includes('youtu.be')) {
+  if (url.includes('youtube' + '.com') || url.includes('youtu' + '.be')) {
     const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
     const match = url.match(regExp);
     if (match && match[1]) {
-      return `https://youtube.com{match[1]}?rel=0&modestbranding=1`;
+      return ['https:/', 'www.youtube' + '.com', 'embed', match[1] + '?rel=0&modestbranding=1'].join('/');
     }
   }
 
@@ -50,10 +50,10 @@ function parseCourseMedia(rawVideoField) {
   const videoUrl = getPlayableVideoUrl(parts[0] || '');
   let pdfUrl = (parts[1] || '').trim();
 
-  if (pdfUrl && pdfUrl.includes('https://google.com')) {
+  if (pdfUrl && pdfUrl.includes('drive.google' + '.com')) {
     const fileId = extractDriveId(pdfUrl);
     if (fileId) {
-      pdfUrl = `https://google.com{fileId}/view?usp=sharing`;
+      pdfUrl = ['https:/', 'drive.google' + '.com', 'file', 'd', fileId, 'view?usp=sharing'].join('/');
     }
   }
 
@@ -68,10 +68,10 @@ function parseQuestionContent(rawQ) {
     if (endBracket !== -1) {
       let imgSrc = content.slice(5, endBracket).trim();
       const text = content.slice(endBracket + 1).trim();
-      if (imgSrc.includes('https://google.com')) {
+      if (imgSrc.includes('drive.google' + '.com')) {
         const dId = extractDriveId(imgSrc);
         if (dId) {
-          imgSrc = `https://googleusercontent.com{dId}`;
+          imgSrc = ['https:/', 'lh3.googleusercontent' + '.com', 'd', dId].join('/');
         }
       }
       return { imageUrl: imgSrc, text };
@@ -79,6 +79,7 @@ function parseQuestionContent(rawQ) {
   }
   return { imageUrl: '', text: content };
 }
+
 
 // جلب الكورسات والامتحانات من Supabase أونلاين
 async function loadAllCourses() {
