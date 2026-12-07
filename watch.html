@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>الامتحان الإلكتروني | منصة أ/ مصطفى الشبكشي</title>
+  <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
 </head>
@@ -12,26 +11,23 @@
   <nav>
     <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
     <ul class="nav-links">
-      <li><a href="courses.html">الكورسات</a></li>
-      <li><a href="dashboard.html" class="btn btn-accent">منصتي</a></li>
+      <li><a href="dashboard.html">العودة لمنصتي</a></li>
     </ul>
   </nav>
 
-  <div class="container" style="max-width:850px;">
-    <h2 id="exam-page-title" class="section-title">اختبار تقييم المستوى - أ/ مصطفى الشبكشي</h2>
-    <form id="exam-form">
-      <div id="questions-container"></div>
-      <button type="submit" class="btn" style="width:100%; font-size:1.15rem; padding:14px;">✅ إنهاء الامتحان وعرض النتيجة</button>
-    </form>
-    <div id="exam-result" class="card" style="display:none; margin-top:25px; text-align:center;"></div>
+  <div class="container">
+    <h2 id="lesson-title" style="margin-bottom:15px;">عنوان الحصة</h2>
+    <div class="video-container">
+      <iframe id="lesson-video" src="" allowfullscreen></iframe>
+    </div>
+    <div style="display:flex; gap:15px; flex-wrap:wrap;">
+      <a id="lesson-pdf" href="#" target="_blank" class="btn btn-success">📥 تحميل مذكرة الحصة (PDF)</a>
+      <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
+    </div>
   </div>
 
-  <footer>
-    <p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p>
-  </footer>
-
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-  <script src="js/config.js"></script>
+  
+ <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
 </body>
