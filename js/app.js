@@ -1,6 +1,84 @@
 let cachedCourses = [];
 
-// جلب الكورسات من Supabase أونلاين
+// استخراج ID من رابط جوجل درايف
+function extractDriveId(url) {
+  if (!url) return null;
+  const patterns = [
+    /\/file\/d\/([a-zA-Z0-9_-]+)/,
+    /[?&]id=([a-zA-Z0-9_-]+)/,
+    /\/d\/([a-zA-Z0-9_-]+)/
+  ];
+  for (const regex of patterns) {
+    const match = url.match(regex);
+    if (match && match[1]) return match[1];
+  }
+  return null;
+}
+
+// تحويل رابط الفيديو (درايف أو يوتيوب) لصيغة العرض المباشر Embed
+function getPlayableVideoUrl(rawUrl) {
+  const url = (rawUrl || '').trim();
+  if (!url) return '';
+
+  if (url.includes('https://google.com')) {
+    const fileId = extractDriveId(url);
+    if (fileId) {
+      return `https://google.com{fileId}/preview`;
+    }
+  }
+
+  if (url.includes('youtube.com') || url.includes('youtu.be')) {
+    const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+    const match = url.match(regExp);
+    if (match && match[1]) {
+      return `https://youtube.com{match[1]}?rel=0&modestbranding=1`;
+    }
+  }
+
+  return url;
+}
+
+// فك تشفير محتوى الحصة (امتحان مستقل أم حصة فيديو + مذكرة PDF)
+function parseCourseMedia(rawVideoField) {
+  const raw = (rawVideoField || '').trim();
+  if (raw === '__EXAM_ONLY__') {
+    return { isExamOnly: true, videoUrl: '', pdfUrl: '' };
+  }
+  const parts = raw.split('|PDF|');
+  const videoUrl = getPlayableVideoUrl(parts[0] || '');
+  let pdfUrl = (parts[1] || '').trim();
+
+  if (pdfUrl && pdfUrl.includes('https://google.com')) {
+    const fileId = extractDriveId(pdfUrl);
+    if (fileId) {
+      pdfUrl = `https://google.com{fileId}/view?usp=sharing`;
+    }
+  }
+
+  return { isExamOnly: false, videoUrl, pdfUrl };
+}
+
+// فك محتوى السؤال لاستخراج الصورة والنص
+function parseQuestionContent(rawQ) {
+  const content = (rawQ || '').trim();
+  if (content.startsWith('[IMG:')) {
+    const endBracket = content.indexOf(']');
+    if (endBracket !== -1) {
+      let imgSrc = content.slice(5, endBracket).trim();
+      const text = content.slice(endBracket + 1).trim();
+      if (imgSrc.includes('https://google.com')) {
+        const dId = extractDriveId(imgSrc);
+        if (dId) {
+          imgSrc = `https://googleusercontent.com{dId}`;
+        }
+      }
+      return { imageUrl: imgSrc, text };
+    }
+  }
+  return { imageUrl: '', text: content };
+}
+
+// جلب الكورسات والامتحانات من Supabase أونلاين
 async function loadAllCourses() {
   if (cachedCourses.length > 0) return cachedCourses;
   const data = await fetchCloudCourses();
@@ -8,49 +86,68 @@ async function loadAllCourses() {
   return cachedCourses;
 }
 
-// 1. عرض وفلترة الكورسات في صفحة courses.html
+// 1. عرض وفلترة الكورسات والامتحانات في صفحة courses.html
 const coursesList = document.getElementById('courses-list');
 async function renderCourses(stageFilter = 'all') {
   if (!coursesList) return;
-  coursesList.innerHTML = '<p style="text-align:center; grid-column:1/-1;">جاري تحميل الحصص...</p>';
+  coursesList.innerHTML = '<p style="text-align:center; grid-column:1/-1; font-weight:bold;">جاري تحميل المحتوى...</p>';
   
   const all = await loadAllCourses();
-  const filtered = stageFilter === 'all' ? all : all.filter(c => c.stage === stageFilter || (c.grade && c.grade.includes(stageFilter)));
+  let filtered = all;
+
+  if (stageFilter === 'exams') {
+    filtered = all.filter(c => c.video === '__EXAM_ONLY__');
+  } else if (stageFilter !== 'all') {
+    filtered = all.filter(c => c.stage === stageFilter || (c.grade && c.grade.includes(stageFilter)));
+  }
   
-   coursesList.innerHTML = filtered.length ? filtered.map(c => {
+  coursesList.innerHTML = filtered.length ? filtered.map(c => {
     const isFree = Number(c.price) === 0;
-    return '<div class="card">' +
-      '<span class="badge">' + c.grade + '</span>' +
-      '<h3 style="margin:15px 0 10px;">' + c.title + '</h3>' +
+    const isExamOnly = c.video === '__EXAM_ONLY__';
+    const targetUrl = isExamOnly
+      ? (isFree ? `exam.html?course_id=${c.id}` : `course-details.html?id=${c.id}`)
+      : `course-details.html?id=${c.id}`;
+
+    return `<div class="card ${isExamOnly ? 'exam-card' : ''}">` +
+      `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">` +
+        `<span class="badge">${c.grade}</span>` +
+        `<span class="badge badge-blue">${isExamOnly ? '📝 امتحان إلكتروني' : '🎥 حصة شرح'}</span>` +
+      `</div>` +
+      `<h3 style="margin:15px 0 10px;">${c.title}</h3>` +
       (isFree 
-        ? '<p style="font-weight:bold; color:#16a34a; margin-bottom:15px;">🎁 حصة مجانية للجميع</p>'
-        : '<p style="font-weight:bold; color:#2563eb; margin-bottom:15px;">اشتراك الشهر: ' + c.price + ' جنيه</p>'
+        ? `<p style="font-weight:bold; color:#16a34a; margin-bottom:15px;">🎁 ${isExamOnly ? 'امتحان مجاني للجميع' : 'حصة مجانية للجميع'}</p>`
+        : `<p style="font-weight:bold; color:#2563eb; margin-bottom:15px;">اشتراك الشهر: ${c.price} جنيه</p>`
       ) +
-      '<a href="course-details.html?id=' + c.id + '" class="btn">' + (isFree ? 'مشاهدة الحصة مجاناً' : 'مشاهدة / تفعيل الشهر') + '</a>' +
-    '</div>';
-  }).join('') : '<p style="text-align:center; grid-column:1/-1;">لا توجد حصص مضافة لهذه المرحلة حالياً.</p>';
+      `<a href="${targetUrl}" class="btn ${isExamOnly ? 'btn-accent' : ''}" style="width:100%;">` +
+        (isExamOnly 
+          ? (isFree ? '📝 ابدأ الامتحان مجاناً' : '📝 دخول / تفعيل الامتحان')
+          : (isFree ? '▶️ مشاهدة الحصة مجاناً' : '▶️ مشاهدة / تفعيل الشهر')) +
+      `</a>` +
+    `</div>`;
+  }).join('') : '<p style="text-align:center; grid-column:1/-1;">لا توجد عناصر مضافة لهذا القسم حالياً.</p>';
 }
 
-function filterCourses(stage) {
+function filterCourses(stage, btnEl) {
+  document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-filter'));
+  if (btnEl) btnEl.classList.add('active-filter');
   renderCourses(stage);
 }
 
 if (coursesList) {
   renderCourses('all');
 }
-
 // 2. عرض تفاصيل الحصة وتفعيل الاشتراك الشهري في course-details.html
 const detailBox = document.getElementById('course-detail-box');
 if (detailBox) {
   (async () => {
-    detailBox.innerHTML = '<p>جاري تحميل التفاصيل...</p>';
+    detailBox.innerHTML = '<p style="text-align:center; font-weight:bold;">جاري تحميل التفاصيل...</p>';
     const params = new URLSearchParams(window.location.search);
     const id = parseInt(params.get('id'));
     const all = await loadAllCourses();
     const course = all.find(c => c.id === id) || all[0];
 
     if (!course) {
-      detailBox.innerHTML = '<p>الحصة غير موجودة.</p>';
+      detailBox.innerHTML = '<p style="text-align:center;">المحتوى غير موجود حالياً.</p>';
       return;
     }
 
@@ -59,33 +156,37 @@ if (detailBox) {
       window.location.href = 'login.html';
       return;
     }
+
+    const media = parseCourseMedia(course.video);
+    const nextDestination = media.isExamOnly
+      ? `exam.html?course_id=${course.id}`
+      : `watch.html?id=${course.id}`;
     
-        if (Number(course.price) === 0 || await isStageSubscribed(course.stage)) {
-      window.location.href = 'watch.html?id=' + course.id;
+    if (Number(course.price) === 0 || await isStageSubscribed(course.stage)) {
+      window.location.href = nextDestination;
       return;
     }
 
-
     detailBox.innerHTML = 
-      '<span class="badge">' + course.grade + ' (' + course.stage + ')</span>' +
-      '<h1 style="margin:15px 0;">' + course.title + '</h1>' +
-      '<h3 style="color:#2563eb; margin-bottom:15px;">قيمة الاشتراك الشهري الشامل: ' + course.price + ' جنيه</h3>' +
-      '<div style="background:#f1f5f9; padding:15px; border-radius:8px; margin-bottom:20px;">' +
-        '<h4>مميزات الاشتراك الشهري (30 يوماً):</h4>' +
-        '<p>✔ كود واحد يفتح لك <b>جميع حصص المرحلة (' + course.stage + ')</b> وأي حصة جديدة تنزل خلال الشهر.</p>' +
-        '<p>1. حول مبلغ <b>' + course.price + ' جنيه</b> فودافون كاش على رقم: <b>' + PLATFORM_CONFIG.vodafoneCash + '</b></p>' +
-        '<p>2. أرسل صورة التحويل واتساب على: <b>' + PLATFORM_CONFIG.supportPhone + '</b> لاستلام كود الشهر.</p>' +
-      '</div>' +
-      '<div class="form-group" style="max-width:300px;">' +
-        '<label>أدخل كود الشهر هنا:</label>' +
-        '<input type="text" id="activation-code" placeholder="مثال: SHB-0000">' +
-      '</div>' +
-      '<button onclick="enrollStage(\'' + course.stage + '\', ' + course.id + ')" class="btn btn-accent">تفعيل اشتراك الشهر</button>';
+      `<span class="badge">${course.grade} (${course.stage})</span>` +
+      `<h1 style="margin:15px 0;">${course.title}</h1>` +
+      `<h3 style="color:#2563eb; margin-bottom:15px;">قيمة الاشتراك الشهري الشامل: ${course.price} جنيه</h3>` +
+      `<div style="background:#f8fafc; padding:18px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:20px;">` +
+        `<h4 style="margin-bottom:8px;">✨ مميزات الاشتراك الشهري (30 يوماً):</h4>` +
+        `<p>✔ كود واحد يفتح لك <b>جميع حصص وامتحانات المرحلة (${course.stage})</b> وأي محتوى جديد ينزل خلال الشهر.</p>` +
+        `<p style="margin-top:8px;">1. حول مبلغ <b>${course.price} جنيه</b> فودافون كاش على رقم: <b>${PLATFORM_CONFIG.vodafoneCash}</b></p>` +
+        `<p>2. أرسل صورة التحويل واتساب على: <b>${PLATFORM_CONFIG.supportPhone}</b> لاستلام كود الشهر.</p>` +
+      `</div>` +
+      `<div class="form-group" style="max-width:320px;">` +
+        `<label>أدخل كود الشهر هنا:</label>` +
+        `<input type="text" id="activation-code" placeholder="مثال: SHB-0000">` +
+      `</div>` +
+      `<button onclick="enrollStage('${course.stage}', ${course.id}, ${media.isExamOnly})" class="btn btn-accent">تفعيل اشتراك الشهر</button>`;
   })();
 }
 
 // 3. تفعيل الاشتراك الشهري للمرحلة لمدة 30 يوماً
-async function enrollStage(stageName, courseId) {
+async function enrollStage(stageName, courseId, isExamOnly = false) {
   const student = JSON.parse(localStorage.getItem('current_student'));
   if (!student || !student.phone) {
     alert('⚠️ لازم تسجل دخول بحسابك الأول قبل إدخال الكود!');
@@ -106,11 +207,11 @@ async function enrollStage(stageName, courseId) {
     return;
   }
 
-  alert('🎉 تم تفعيل اشتراك شهر كامل لـ (' + stageName + ')! جميع الحصص مفتوحة لك لمدة 30 يوماً من أي جهاز.');
-  window.location.href = 'watch.html?id=' + courseId;
+  alert(`🎉 تم تفعيل اشتراك شهر كامل لـ (${stageName})! جميع الحصص والامتحانات مفتوحة لك لمدة 30 يوماً من أي جهاز.`);
+  window.location.href = isExamOnly ? `exam.html?course_id=${courseId}` : `watch.html?id=${courseId}`;
 }
 
-// دالة فحص هل اشتراك المرحلة ساري من السيرفر
+// فحص هل اشتراك المرحلة ساري من السيرفر
 async function isStageSubscribed(stageName) {
   const currentStudent = JSON.parse(localStorage.getItem('current_student'));
   if (!currentStudent || !currentStudent.phone) return false;
@@ -150,11 +251,6 @@ if (loginForm) {
   });
 }
 
-
-
-
-
-
 // 5. لوحة تحكم الطالب dashboard.html
 const myCoursesBox = document.getElementById('my-courses');
 if (myCoursesBox) {
@@ -164,20 +260,25 @@ if (myCoursesBox) {
       window.location.href = 'login.html';
       return;
     }
-    document.getElementById('welcome-msg').innerText = 'أهلاً بك يا ' + student.name + ' في منصة ' + PLATFORM_CONFIG.teacherName;
+    document.getElementById('welcome-msg').innerText = `أهلاً بك يا ${student.name} في منصة ${PLATFORM_CONFIG.teacherName}`;
     
     const all = await loadAllCourses();
-    const subChecks = await Promise.all(all.map(c => isStageSubscribed(c.stage)));
+    const subChecks = await Promise.all(all.map(c => Number(c.price) === 0 ? true : isStageSubscribed(c.stage)));
     const activeCourses = all.filter((_, index) => subChecks[index]);
     
-    myCoursesBox.innerHTML = activeCourses.length ? activeCourses.map(c => 
-      '<div class="card">' +
-        '<span class="badge">' + c.grade + '</span>' +
-        '<h3 style="margin:10px 0;">' + c.title + '</h3>' +
-        '<p style="margin-bottom:10px; color:green; font-weight:bold;">✔ متاح ضمن اشتراك الشهر</p>' +
-        '<a href="watch.html?id=' + c.id + '" class="btn">مشاهدة الحصة الآن</a>' +
-      '</div>'
-    ).join('') : '<p>لا يوجد لديك اشتراك شهري ساري حالياً. اذهب لصفحة الكورسات لتفعيل كود الشهر.</p>';
+    myCoursesBox.innerHTML = activeCourses.length ? activeCourses.map(c => {
+      const isExamOnly = c.video === '__EXAM_ONLY__';
+      const isFree = Number(c.price) === 0;
+      const link = isExamOnly ? `exam.html?course_id=${c.id}` : `watch.html?id=${c.id}`;
+      return `<div class="card ${isExamOnly ? 'exam-card' : ''}">` +
+        `<span class="badge">${c.grade}</span>` +
+        `<h3 style="margin:12px 0;">${c.title}</h3>` +
+        `<p style="margin-bottom:14px; color:#16a34a; font-weight:bold;">✔ ${isFree ? 'متاح مجاناً' : 'متاح ضمن اشتراك الشهر'}</p>` +
+        `<a href="${link}" class="btn ${isExamOnly ? 'btn-accent' : ''}" style="width:100%;">` +
+          (isExamOnly ? '📝 ابدأ الامتحان الآن' : '▶️ مشاهدة الحصة الآن') +
+        `</a>` +
+      `</div>`;
+    }).join('') : '<p>لا يوجد لديك اشتراك شهري ساري حالياً. اذهب لصفحة الكورسات لتفعيل كود الشهر.</p>';
   })();
 }
 
@@ -185,8 +286,7 @@ function logout() {
   localStorage.removeItem('current_student');
   window.location.href = 'index.html';
 }
-
-// 6. حماية وتشغيل الفيديو في watch.html
+// 6. حماية وتشغيل الفيديو والمذكرة PDF في watch.html
 const videoFrame = document.getElementById('lesson-video');
 if (videoFrame) {
   (async () => {
@@ -208,23 +308,40 @@ if (videoFrame) {
       return;
     }
 
-      if (Number(course.price) !== 0 && !(await isStageSubscribed(course.stage))) {
+    if (Number(course.price) !== 0 && !(await isStageSubscribed(course.stage))) {
       alert('⚠️ يجب تفعيل اشتراك الشهر لهذه المرحلة أولاً!');
-      window.location.href = 'course-details.html?id=' + course.id;
+      window.location.href = `course-details.html?id=${course.id}`;
       return;
     }
 
+    const media = parseCourseMedia(course.video);
+    if (media.isExamOnly) {
+      window.location.href = `exam.html?course_id=${course.id}`;
+      return;
+    }
 
     const titleEl = document.getElementById('lesson-title');
     if (titleEl) titleEl.innerText = course.title;
-    videoFrame.src = course.video;
+
+    videoFrame.src = media.videoUrl;
+
+    // تفعيل زر المذكرة PDF إذا كان مضافاً
+    const pdfBtn = document.getElementById('lesson-pdf');
+    if (pdfBtn) {
+      if (media.pdfUrl) {
+        pdfBtn.href = media.pdfUrl;
+        pdfBtn.style.display = 'inline-flex';
+      } else {
+        pdfBtn.style.display = 'none';
+      }
+    }
 
     const examBtn = document.getElementById('lesson-exam-btn');
-    if (examBtn) examBtn.href = 'exam.html?course_id=' + course.id;
+    if (examBtn) examBtn.href = `exam.html?course_id=${course.id}`;
   })();
 }
 
-// 7. عرض الأسئلة ومنع الإعادة وحفظ النتيجة في صفحة exam.html
+// 7. عرض الأسئلة (بالصور أو الكتابة) ومنع الإعادة وحفظ النتيجة في exam.html
 const examForm = document.getElementById('exam-form');
 const questionsContainer = document.getElementById('questions-container');
 
@@ -245,14 +362,30 @@ if (examForm && questionsContainer) {
     const courseId = parseInt(params.get('course_id'));
 
     if (!courseId) {
-      questionsContainer.innerHTML = '<p style="text-align:center;">يرجى الدخول للامتحان من داخل الحصة أولاً.</p>';
+      questionsContainer.innerHTML = '<p style="text-align:center;">يرجى الدخول للامتحان من داخل الحصة أو صفحة الامتحانات أولاً.</p>';
       examForm.querySelector('button[type="submit"]').style.display = 'none';
       return;
     }
 
     questionsContainer.innerHTML = '<p style="text-align:center;">جاري التحقق من حالة الامتحان...</p>';
 
-    // فحص هل الطالب امتحن مسبقاً من أي جهاز
+    const allCourses = await loadAllCourses();
+    currentCourse = allCourses.find(c => c.id === courseId);
+
+    // التحقق من الاشتراك لو الامتحان مدفوع
+    if (currentCourse && Number(currentCourse.price) !== 0 && !(await isStageSubscribed(currentCourse.stage))) {
+      alert('⚠️ يجب تفعيل اشتراك الشهر لهذه المرحلة أولاً لدخول الامتحان!');
+      window.location.href = `course-details.html?id=${currentCourse.id}`;
+      return;
+    }
+
+    // تحديث عنوان الامتحان باسم الحصة/الامتحان
+    const examTitleEl = document.getElementById('exam-page-title');
+    if (examTitleEl && currentCourse) {
+      examTitleEl.innerText = `اختبار: ${currentCourse.title}`;
+    }
+
+    // 1. فحص من قاعدة البيانات (يمنع الإعادة من أي موبايل أو متصفح)
     const previousResult = await checkStudentExamResult(currentStudent.phone, courseId);
     if (previousResult) {
       examForm.style.display = 'none';
@@ -261,38 +394,43 @@ if (examForm && questionsContainer) {
       resultBox.innerHTML = 
         '<h2>⚠️ لقد قمت بأداء هذا الامتحان مسبقاً</h2>' +
         '<p style="margin-top:10px; color:#64748b;">لا يُسمح بإعادة الامتحان أكثر من مرة.</p>' +
-        '<p style="font-size:1.6rem; font-weight:bold; color:#2563eb; margin:15px 0;">' +
-          'درجتك المسجلة: ' + previousResult.score + ' من ' + previousResult.total +
-        '</p>' +
+        `<p style="font-size:1.6rem; font-weight:bold; color:#2563eb; margin:15px 0;">درجتك المسجلة: ${previousResult.score} من ${previousResult.total}</p>` +
         '<a href="dashboard.html" class="btn">العودة لمنصتي</a>';
       return;
     }
-
-    const allCourses = await loadAllCourses();
-    currentCourse = allCourses.find(c => c.id === courseId);
 
     const allQuestions = await fetchCloudQuestions();
     loadedQuestions = (allQuestions || []).filter(item => item.course_id === courseId);
 
     if (loadedQuestions.length === 0) {
-      questionsContainer.innerHTML = '<p style="text-align:center;">لا يوجد امتحان مضاف لهذه الحصة حتى الآن.</p>';
+      questionsContainer.innerHTML = '<p style="text-align:center;">لا يوجد أسئلة مضافة لهذا الامتحان حتى الآن.</p>';
       examForm.querySelector('button[type="submit"]').style.display = 'none';
       return;
     }
 
     questionsContainer.innerHTML = loadedQuestions.map((item, index) => {
+      const parsedQ = parseQuestionContent(item.q);
       const options = [item.opt1, item.opt2, item.opt3, item.opt4].filter(Boolean);
       const optionsHtml = options.map((opt, optIndex) => 
-        '<label id="lbl_' + index + '_' + optIndex + '" style="display:block; margin-bottom:8px; padding:8px 12px; border-radius:6px; border:1px solid #e2e8f0; cursor:pointer;">' +
-          '<input type="radio" name="q_' + index + '" value="' + optIndex + '" required> ' +
-          opt +
-        '</label>'
+        `<label id="lbl_${index}_${optIndex}" class="option-label">` +
+          `<input type="radio" name="q_${index}" value="${optIndex}" required> ` +
+          `${opt}` +
+        `</label>`
       ).join('');
 
-      return '<div class="question-card" id="qcard_' + index + '">' +
-        '<h3 style="margin-bottom:12px;">' + (index + 1) + '. ' + item.q + '</h3>' +
+      const imageHtml = parsedQ.imageUrl
+        ? `<div class="question-image-box"><img src="${parsedQ.imageUrl}" alt="صورة السؤال ${index + 1}" loading="lazy"></div>`
+        : '';
+
+      const textHtml = parsedQ.text
+        ? `<h3 style="margin-bottom:12px;">${index + 1}. ${parsedQ.text}</h3>`
+        : `<h3 style="margin-bottom:12px;">السؤال رقم (${index + 1}):</h3>`;
+
+      return `<div class="question-card" id="qcard_${index}">` +
+        textHtml +
+        imageHtml +
         optionsHtml +
-      '</div>';
+      `</div>`;
     }).join('');
   })();
 
@@ -304,13 +442,13 @@ if (examForm && questionsContainer) {
     const submitBtn = examForm.querySelector('button[type="submit"]');
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerText = 'جاري حفظ درجتك...';
+      submitBtn.innerText = 'جاري حفظ درجتك وإرسالها للمستر...';
     }
 
     let score = 0;
 
     loadedQuestions.forEach((item, index) => {
-      const selected = document.querySelector('input[name="q_' + index + '"]:checked');
+      const selected = document.querySelector(`input[name="q_${index}"]:checked`);
       const selectedVal = selected ? parseInt(selected.value) : -1;
 
       if (selectedVal === item.correct) {
@@ -319,7 +457,7 @@ if (examForm && questionsContainer) {
 
       const options = [item.opt1, item.opt2, item.opt3, item.opt4].filter(Boolean);
       options.forEach((_, optIndex) => {
-        const lbl = document.getElementById('lbl_' + index + '_' + optIndex);
+        const lbl = document.getElementById(`lbl_${index}_${optIndex}`);
         if (!lbl) return;
 
         if (optIndex === item.correct) {
@@ -345,15 +483,18 @@ if (examForm && questionsContainer) {
     const params = new URLSearchParams(window.location.search);
     const courseId = parseInt(params.get('course_id'));
 
-    // إرسال النتيجة لقاعدة البيانات فوراً
-    await submitStudentExamResult({
+    const saved = await submitStudentExamResult({
       student_name: currentStudent.name,
       student_phone: currentStudent.phone,
       course_id: courseId,
-      course_title: currentCourse ? currentCourse.title : ('حصة #' + courseId),
+      course_title: currentCourse ? currentCourse.title : (`امتحان #${courseId}`),
       score: score,
       total: loadedQuestions.length
     });
+
+    if (!saved) {
+      alert('⚠️ تنبيه: لم يتم حفظ الدرجة في السيرفر! تأكد من الاتصال بالإنترنت.');
+    }
 
     if (submitBtn) submitBtn.style.display = 'none';
 
@@ -361,39 +502,10 @@ if (examForm && questionsContainer) {
     resultBox.style.display = 'block';
     const msg = score >= loadedQuestions.length / 2 ? '🎉 أحسنت يا بطل! استمر في التفوق.' : '💪 حاول مرة أخرى بعد مراجعة الحصة!';
     resultBox.innerHTML = 
-      '<h2>نتيجتك في امتحان الحصة (تم التسجيل بنجاح)</h2>' +
-      '<p style="font-size:1.5rem; font-weight:bold; color:#2563eb; margin:15px 0;">' +
-        score + ' من ' + loadedQuestions.length +
-      '</p>' +
-      '<p>' + msg + '</p>';
-    resultBox.scrollIntoView({ behavior: 'smooth' });
+      `<h2>نتيجتك في الامتحان ${saved ? '(تم الإرسال للمستر ✔)' : ''}</h2>` +
+      `<p style="font-size:2rem; font-weight:900; color:#2563eb; margin:15px 0;">${score} من ${loadedQuestions.length}</p>` +
+      `<p style="margin-bottom:20px; color:#475569; font-weight:700;">${msg}</p>` +
+      '<a href="dashboard.html" class="btn">العودة لمنصتي</a>';
   });
 }
 
-
-
-
-
-
-// يشتغل في كل الصفحات ما عدا صفحة الأدمن
-if (!window.location.href.includes('admin')) {
-    
-    // 1. منع الكليك يمين
-    document.addEventListener('contextmenu', function (e) {
-        e.preventDefault();
-    });
-
-    // 2. منع اختصارات الكيبورد لفتح الـ Inspect
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'F12') {
-            e.preventDefault();
-        }
-        if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) {
-            e.preventDefault();
-        }
-        if (e.ctrlKey && (e.key === 'U' || e.key === 'u')) {
-            e.preventDefault();
-        }
-    });
-
-}
