@@ -6,8 +6,57 @@
   <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي (إعدادي وثانوي)</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
+  <style>
+    /* قص الشريط العلوي والسفلي ليوتيوب لإخفاء جميع الأزرار والشعارات */
+    .video-container {
+      overflow: hidden !important;
+      background: #000 !important;
+    }
+
+    .video-container iframe {
+      top: -60px !important;
+      height: calc(100% + 120px) !important;
+      pointer-events: none !important;
+    }
+
+    /* طبقة شفافة للتشغيل والإيقاف بالضغط على الفيديو ومنع فتح يوتيوب */
+    #video-click-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      cursor: pointer;
+    }
+
+    /* زرار التكبير الوحيد الظاهر على الفيديو */
+    #only-fs-btn {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 25;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* وضع ملء الشاشة */
+    .video-container.full-mode {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      padding-bottom: 0 !important;
+      z-index: 99999 !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+    }
+  </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
   <nav>
     <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
     <ul class="nav-links">
@@ -18,7 +67,9 @@
   <div class="container">
     <h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>
     
-    <div class="video-container">
+    <div class="video-container" id="vid-box">
+      <div id="video-click-shield" onclick="togglePlayState()"></div>
+      <button type="button" id="only-fs-btn" onclick="toggleOnlyFs()">⛶</button>
       <iframe id="lesson-video" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
 
@@ -28,11 +79,12 @@
     </div>
   </div>
 
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
   <script>
+    // قصر الصفحة على الإعدادي والثانوي فقط
     try {
       const currentSt = JSON.parse(localStorage.getItem('current_student'));
       if (currentSt && currentSt.grade && currentSt.grade.includes('ابتدائي')) {
@@ -40,9 +92,46 @@
         window.location.href = 'courses.html';
       }
     } catch (e) {}
+
+    // تفعيل أوامر التشغيل/الإيقاف لليوتيوب عند الضغط على الشاشة
+    let isPlaying = false;
+    const frame = document.getElementById('lesson-video');
+    const obs = new MutationObserver(() => {
+      if (frame.src && frame.src.includes('https://youtube.com') && !frame.src.includes('enablejsapi=1')) {
+        frame.src += (frame.src.includes('?') ? '&' : '?') + 'enablejsapi=1&controls=0&rel=0&modestbranding=1';
+      }
+    });
+    if (frame) obs.observe(frame, { attributes: true, attributeFilter: ['src'] });
+
+    function togglePlayState() {
+      if (!frame || !frame.contentWindow) return;
+      const cmd = isPlaying ? 'pauseVideo' : 'playVideo';
+      frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: '' }), '*');
+      isPlaying = !isPlaying;
+    }
+
+    // زرار التكبير الوحيد
+    function toggleOnlyFs() {
+      const box = document.getElementById('vid-box');
+      const btn = document.getElementById('only-fs-btn');
+      if (!box) return;
+      const isFs = box.classList.toggle('full-mode');
+      document.body.style.overflow = isFs ? 'hidden' : '';
+      btn.innerText = isFs ? '✖' : '⛶';
+
+      if (isFs) {
+        if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
+        else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
   </script>
 </body>
 </html>
+
+
     
 
 
