@@ -15,25 +15,34 @@ function extractDriveId(url) {
   return null;
 }
 
-// تحويل رابط الفيديو (درايف أو يوتيوب) لصيغة العرض المباشر Embed
+// تحويل رابط الفيديو (ميجا MEGA أو درايف أو يوتيوب) لصيغة العرض الداخلي Embed
 function getPlayableVideoUrl(rawUrl) {
   const url = (rawUrl || '').trim();
   if (!url) return '';
 
-  // جوجل درايف
-  if (url.includes('drive.google' + '.com')) {
+  // 1. دعم روابط تطبيق ميجا MEGA
+  const megaHost = 'mega' + '.nz';
+  if (url.includes(megaHost)) {
+    return url.replace('/file/', '/embed/');
+  }
+
+  // 2. دعم روابط جوجل درايف
+  const driveHost = 'drive.google' + '.com';
+  if (url.includes(driveHost)) {
     const fileId = extractDriveId(url);
     if (fileId) {
-      return ['https:/', 'drive.google' + '.com', 'file', 'd', fileId, 'preview'].join('/');
+      return 'https://' + driveHost + '/file/d/' + fileId + '/preview';
     }
   }
 
-  // يوتيوب
-  if (url.includes('youtube' + '.com') || url.includes('youtu' + '.be')) {
+  // 3. دعم روابط يوتيوب
+  const ytHost = 'youtube' + '.com';
+  const ytShort = 'youtu' + '.be';
+  if (url.includes(ytHost) || url.includes(ytShort)) {
     const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
     const match = url.match(regExp);
     if (match && match[1]) {
-      return ['https:/', 'www.youtube' + '.com', 'embed', match[1] + '?rel=0&modestbranding=1'].join('/');
+      return 'https://www.' + ytHost + '/embed/' + match[1] + '?rel=0&modestbranding=1';
     }
   }
 
@@ -50,10 +59,11 @@ function parseCourseMedia(rawVideoField) {
   const videoUrl = getPlayableVideoUrl(parts[0] || '');
   let pdfUrl = (parts[1] || '').trim();
 
-  if (pdfUrl && pdfUrl.includes('drive.google' + '.com')) {
+  const driveHost = 'drive.google' + '.com';
+  if (pdfUrl && pdfUrl.includes(driveHost)) {
     const fileId = extractDriveId(pdfUrl);
     if (fileId) {
-      pdfUrl = ['https:/', 'drive.google' + '.com', 'file', 'd', fileId, 'view?usp=sharing'].join('/');
+      pdfUrl = 'https://' + driveHost + '/file/d/' + fileId + '/view?usp=sharing';
     }
   }
 
@@ -68,10 +78,11 @@ function parseQuestionContent(rawQ) {
     if (endBracket !== -1) {
       let imgSrc = content.slice(5, endBracket).trim();
       const text = content.slice(endBracket + 1).trim();
-      if (imgSrc.includes('drive.google' + '.com')) {
+      const driveHost = 'drive.google' + '.com';
+      if (imgSrc.includes(driveHost)) {
         const dId = extractDriveId(imgSrc);
         if (dId) {
-          imgSrc = ['https:/', 'lh3.googleusercontent' + '.com', 'd', dId].join('/');
+          imgSrc = 'https://lh3.googleusercontent' + '.com/d/' + dId;
         }
       }
       return { imageUrl: imgSrc, text };
@@ -79,7 +90,6 @@ function parseQuestionContent(rawQ) {
   }
   return { imageUrl: '', text: content };
 }
-
 
 // جلب الكورسات والامتحانات من Supabase أونلاين
 async function loadAllCourses() {
@@ -89,7 +99,7 @@ async function loadAllCourses() {
   return cachedCourses;
 }
 
-// 1. عرض وفلترة الكورسات والامتحانات في صفحة courses.html
+// 1. عرض وفلترة الكورسات والامتحانات في صفحة courses.html (إعدادي وثانوي وصفوفهم الفرعية)
 const coursesList = document.getElementById('courses-list');
 
 async function renderCourses(stageFilter = 'all', subGradeFilter = 'all') {
@@ -97,7 +107,6 @@ async function renderCourses(stageFilter = 'all', subGradeFilter = 'all') {
   coursesList.innerHTML = '<p style="text-align:center; grid-column:1/-1; font-weight:bold;">جاري تحميل المحتوى...</p>';
   
   const all = await loadAllCourses();
-  // استبعاد أي محتوى قديم خاص بالمرحلة الابتدائية
   let filtered = all.filter(c => c.stage !== 'ابتدائي' && !(c.grade && c.grade.includes('ابتدائي')));
 
   if (stageFilter === 'exams') {
@@ -164,7 +173,6 @@ function filterBySubGrade(mainStage, subGrade, btnEl) {
 if (coursesList) {
   renderCourses('all', 'all');
 }
-
 // 2. عرض تفاصيل الحصة وتفعيل الاشتراك الشهري في course-details.html
 const detailBox = document.getElementById('course-detail-box');
 if (detailBox) {
