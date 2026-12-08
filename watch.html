@@ -28,12 +28,23 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
     }
 
-    /* منع النقر المباشر على إطار يوتيوب الداخلي لعدم فتحه خارجياً */
-    .plyr__video-embed iframe {
-      pointer-events: none;
+    /* تغطية وحظر زرار المشاركة وعنوان يوتيوب العلوي */
+    .yt-top-shield {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      z-index: 25;
+      background: transparent;
+      pointer-events: auto;
     }
 
-    /* إخفاء شريط عنوان يوتيوب العلوي وأي علامات خارجية */
+    /* منع النقر المباشر على إطار يوتيوب الداخلي لعدم فتحه خارجياً */
+    .plyr__video-embed iframe {
+      pointer-events: none !important;
+    }
+
     .plyr__video-embed {
       padding-bottom: 56.25%;
     }
@@ -69,6 +80,10 @@
     
     <!-- حاوية المشغل الاحترافي -->
     <div class="custom-player-wrapper" id="player-wrapper">
+      <!-- درع حماية الجزء العلوي لمنع زر المشاركة -->
+      <div class="yt-top-shield"></div>
+      
+      <!-- العلامة المائية المتحركة -->
       <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
       
       <!-- مشغل يوتيوب المدمج داخل Plyr -->
@@ -78,6 +93,7 @@
 
       <!-- مشغل احتياطي للروابط الأخرى -->
       <div class="video-container" id="fallback-box" style="margin-bottom:0;">
+        <div class="yt-top-shield"></div>
         <iframe id="lesson-video" src="" allowfullscreen></iframe>
       </div>
     </div>
@@ -87,11 +103,12 @@
       <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
     </div>
   </div>
+
   <footer>
     <p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p>
   </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/plyr/3.8.5/plyr.min.js"></script>
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/database.js"></script>
@@ -121,13 +138,14 @@
 
     const observer = new MutationObserver(() => {
       const src = originalFrame.src || '';
-      if (src.includes('https://youtube.com')) {
-        const videoId = src.split('https://youtube.com')[1].split('?')[0];
+      const ytHost = 'youtube' + '.com';
+      if (src.includes(ytHost)) {
+        const videoId = src.split('/embed/')[1].split('?')[0];
         if (videoId) {
           fallbackBox.style.display = 'none';
           ytBox.style.display = 'block';
           
-          ytIframe.src = `https://youtube.com{videoId}?origin=${window.location.origin}&iv_load_policy=3&modestbranding=1&playsinline=1&showinfo=0&rel=0&enablejsapi=1`;
+          ytIframe.src = 'https://www.' + ytHost + 'https://-nocookie.com' + videoId + '?origin=' + window.location.origin + '&iv_load_policy=3&modestbranding=1&playsinline=1&showinfo=0&rel=0&enablejsapi=1';
           
           const player = new Plyr('#plyr-youtube-box', {
             controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'settings', 'fullscreen'],
