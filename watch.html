@@ -18,7 +18,7 @@
       background: #000 !important;
     }
 
-    /* درع حماية علوي */
+    /* درع حماية علوي يغطي عنوان الفيديو وزر المشاركة على اللابتوب وزر الفتح الخارجي */
     .drive-popout-shield {
       position: absolute;
       top: 0;
@@ -31,13 +31,13 @@
       touch-action: none;
     }
 
-    /* درع حماية سفلي معتم برمجياً لخداع متصفح الآيفون والأندرويد ومنع اللمس تماماً */
+    /* درع حماية سفلي معتم برمجياً مع ترك فتحة لزرار التكبير على اليمين في اللابتوب */
     .youtube-bottom-shield {
       position: absolute;
       bottom: 0;
       left: 0;
-      right: 0;
-      height: 58px;
+      right: 55px;
+      height: 55px;
       z-index: 9999;
       background: rgba(0, 0, 0, 0.01);
       pointer-events: auto;
