@@ -18,34 +18,37 @@
       background: #000 !important;
     }
 
-    /* درع حماية يغطي زرار الفتح في نافذة خارجية في الزاوية العلوية اليمنى والشريط العلوي */
+    /* درع حماية علوي */
     .drive-popout-shield {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 60px;
-      z-index: 25;
-      background: transparent;
+      height: 55px;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.01);
       pointer-events: auto;
+      touch-action: none;
     }
 
-    /* درع حماية يغطي الشريط السفلي لليوتيوب (لوجو يوتيوب، المشاركة، المقترحات) تحت شريط التقديم */
+    /* درع حماية سفلي معتم برمجياً لخداع متصفح الآيفون والأندرويد ومنع اللمس تماماً */
     .youtube-bottom-shield {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 46px;
-      z-index: 26;
-      background: transparent;
+      height: 58px;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.01);
       pointer-events: auto;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     /* العلامة المائية المتحركة باسم ورقم الطالب */
     #student-watermark {
       position: absolute;
-      z-index: 30;
+      z-index: 10000;
       pointer-events: none;
       background: rgba(15, 23, 42, 0.55);
       color: rgba(255, 255, 255, 0.85);
@@ -72,8 +75,8 @@
     <h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>
     
     <div class="video-container" id="player-container">
-      <div class="drive-popout-shield" id="popout-shield"></div>
-      <div class="youtube-bottom-shield" id="yt-bottom-shield"></div>
+      <div class="drive-popout-shield" id="popout-shield" onclick="return false;" ontouchstart="return false;"></div>
+      <div class="youtube-bottom-shield" id="yt-bottom-shield" onclick="return false;" ontouchstart="return false;"></div>
       <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
       <iframe id="lesson-video" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
@@ -120,7 +123,6 @@
     const obs = new MutationObserver(() => {
       const src = frame.src || '';
       if (src.includes(driveHost) && src.includes('/file/d/')) {
-        // إخفاء درع اليوتيوب السفلي عند تشغيل جوجل درايف حتى لا يعيق شريط التحكم
         if (ytBottomShield) ytBottomShield.style.display = 'none';
 
         const match = src.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
@@ -135,7 +137,6 @@
           nativeVideo.setAttribute('controlsList', 'nodownload');
           nativeVideo.style.cssText = 'position:absolute; top:0; left:0; width:100%; height:100%; background:#000; z-index:10;';
 
-          // إذا كان الفيديو ضخم جداً ورفض درايف البث المباشر، يعود للمشغل مع بقاء درع حظر الزرار الخارجي
           nativeVideo.onerror = () => {
             nativeVideo.remove();
             frame.style.display = 'block';
@@ -145,7 +146,6 @@
           container.appendChild(nativeVideo);
         }
       } else {
-        // تفعيل درع اليوتيوب السفلي عند تشغيل فيديوهات يوتيوب
         if (ytBottomShield) ytBottomShield.style.display = 'block';
       }
     });
