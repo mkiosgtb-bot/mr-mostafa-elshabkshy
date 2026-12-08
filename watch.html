@@ -400,8 +400,13 @@
         btn.innerText = html5Video.muted ? '🔇' : '🔊';
       }
     }
-
     function toggleCinemaFs() {
+      // لو الفيديو شغال بث مباشر على الآيفون، افتح مشغل آبل الأصلي بملء الشاشة فوراً
+      if (activeMode === 'drive_video' && html5Video && html5Video.webkitEnterFullscreen) {
+        html5Video.webkitEnterFullscreen();
+        return;
+      }
+
       const wrapper = document.getElementById('custom-wrapper');
       if (!wrapper) return;
       const isFs = wrapper.classList.toggle('cinema-fs');
