@@ -6,13 +6,12 @@
   <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
-  <style>
+ <style>
     body {
       user-select: none;
       -webkit-user-select: none;
     }
 
-    /* حاوية الفيديو مع قص الحافة العلوية لإخفاء شعار ميجا وزرار المشاركة */
     .secure-video-box {
       position: relative;
       padding-bottom: 56.25%;
@@ -24,23 +23,46 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     }
 
-    /* رفع المشغل لفوق لإخفاء الشريط العلوي تماماً عن أعين الطلاب */
     .secure-video-box iframe {
       position: absolute;
-      top: -55px;
+      top: 0;
       left: 0;
       width: 100%;
-      height: calc(100% + 55px);
+      height: 100%;
       border: 0;
     }
 
-    /* درع شفاف إضافي لمنع الضغط على أي عناصر علوية */
+    /* 1. حظر أزرار Share و Like و Watch Later في الزاوية العلوية اليمنى على الكمبيوتر */
+    .vimeo-right-blocker {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 75px;
+      height: 170px;
+      z-index: 20;
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    /* 2. حظر الشريط العلوي بالكامل لمنع نسخ العنوان أو الرابط */
     .top-click-blocker {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 45px;
+      height: 60px;
+      z-index: 20;
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    /* 3. تغطية كلمة Vimeo الصغيرة في الزاوية السفلية اليمنى */
+    .vimeo-logo-blocker {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 85px;
+      height: 32px;
       z-index: 20;
       background: transparent;
       pointer-events: auto;
@@ -62,7 +84,51 @@
       left: 15%;
       white-space: nowrap;
     }
+
+    /* وضع ملء الشاشة الموحد */
+    .secure-video-box.cinema-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      padding-bottom: 0 !important;
+      z-index: 9999 !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      background: #000 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    .secure-video-box.cinema-fullscreen iframe {
+      position: relative !important;
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 16 / 9 !important;
+      max-height: 100vh !important;
+    }
+
+    #close-fs-btn {
+      display: none;
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 10000;
+      background: rgba(220, 38, 38, 0.9);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .secure-video-box.cinema-fullscreen #close-fs-btn {
+      display: block;
+    }
   </style>
+
 </head>
 <body oncontextmenu="return false;">
   <nav>
@@ -76,10 +142,14 @@
     <h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>
     
     <div class="secure-video-box">
+<h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>   
+      <button type="button" id="close-fs-btn" onclick="toggleCinemaFullscreen()">✖ تصغير الشاشة</button>
       <div class="top-click-blocker"></div>
+      <div class="vimeo-right-blocker"></div>
+      <div class="vimeo-logo-blocker"></div>
       <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
-     <iframe id="lesson-video" src="" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="autoplay; fullscreen" allowfullscreen></iframe>
-
+      <iframe id="lesson-video" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+  
     </div>
 
     <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:15px;">
