@@ -20,6 +20,17 @@ function getPlayableVideoUrl(rawUrl) {
   const url = (rawUrl || '').trim();
   if (!url) return '';
 
+
+    // 1. دعم روابط Vimeo مع إخفاء العنوان والبيانات
+  const vimeoHost = 'vimeo' + '.com';
+  if (url.includes(vimeoHost)) {
+    const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (vimeoMatch && vimeoMatch[1]) {
+      return 'https://player.' + vimeoHost + '/video/' + vimeoMatch[1] + '?title=0&byline=0&portrait=0&badge=0';
+    }
+  }
+
+
   // دعم روابط Vimeo
   if (url.includes('https://vimeo.com')) {
     const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
