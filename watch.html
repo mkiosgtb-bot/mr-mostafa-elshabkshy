@@ -6,74 +6,8 @@
   <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
-  <style>
-    body {
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    /* العلامة المائية المتحركة باسم ورقم الطالب */
-    #student-watermark {
-      position: absolute;
-      z-index: 20;
-      pointer-events: none;
-      background: rgba(15, 23, 42, 0.55);
-      color: rgba(255, 255, 255, 0.85);
-      padding: 4px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      transition: top 2.5s ease-in-out, left 2.5s ease-in-out;
-      top: 15%;
-      left: 15%;
-      white-space: nowrap;
-    }
-
-    /* وضع ملء الشاشة الداخلي المتوافق مع الآيفون والأندرويد */
-    .video-container.inpage-fullscreen {
-      position: fixed !important;
-      inset: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      padding-bottom: 0 !important;
-      z-index: 9999 !important;
-      border-radius: 0 !important;
-      margin: 0 !important;
-      background: #000 !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-
-    .video-container.inpage-fullscreen iframe {
-      position: relative !important;
-      width: 100% !important;
-      height: auto !important;
-      aspect-ratio: 16 / 9 !important;
-      max-height: 100vh !important;
-    }
-
-    #close-fs-btn {
-      display: none;
-      position: fixed;
-      top: 15px;
-      left: 15px;
-      z-index: 10000;
-      background: rgba(220, 38, 38, 0.9);
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .video-container.inpage-fullscreen #close-fs-btn {
-      display: block;
-    }
-  </style>
 </head>
-<body oncontextmenu="return false;">
+<body>
   <nav>
     <a href="index.html" class="logo">∑ أ/ مصطفى الشبكشي</a>
     <ul class="nav-links">
@@ -82,61 +16,56 @@
   </nav>
 
   <div class="container">
-    <h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>
+    <h2 id="lesson-title" style="margin-bottom:15px;">عنوان الحصة</h2>
     
-    <div class="video-container" id="video-box">
-      <button type="button" id="close-fs-btn" onclick="toggleInPageFullscreen()">✖ تصغير الشاشة</button>
-      <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
-      <iframe id="lesson-video" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <div class="video-container" id="player-box">
+      <iframe id="lesson-video" src="" allowfullscreen></iframe>
     </div>
 
     <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:15px;">
-      <button type="button" onclick="toggleInPageFullscreen()" class="btn">⛶ تكبير الشاشة</button>
-      <a id="lesson-pdf" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="display:none;">📥 تحميل مذكرة الحصة (PDF)</a>
+      <a id="lesson-pdf" href="#" target="_blank" class="btn btn-success" style="display:none;">📥 تحميل مذكرة الحصة (PDF)</a>
       <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
     </div>
   </div>
 
- <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
 
   <script>
-    // 1. العلامة المائية المتحركة باسم ورقم الطالب
-    const watermark = document.getElementById('student-watermark');
-    try {
-      const st = JSON.parse(localStorage.getItem('current_student'));
-      if (st && watermark) {
-        watermark.innerText = `${st.name} | ${st.phone}`;
-      }
-    } catch (e) {}
+    // تحويل مشغل جوجل درايف على الآيفون/الموبايل لمشغل فيديو مباشر فائق السرعة
+    const frame = document.getElementById('lesson-video');
+    const obs = new MutationObserver(() => {
+      const src = frame.src || '';
+      if (src.includes('drive.google' + '.com/file/d/')) {
+        const match = src.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) {
+          const fileId = match[1];
+          const directStream = 'https://drive.google' + '.com/uc?export=download&id=' + fileId;
+          
+          const nativeVid = document.createElement('video');
+          nativeVid.src = directStream;
+          nativeVid.controls = true;
+          nativeVid.playsInline = true;
+          nativeVid.setAttribute('controlsList', 'nodownload');
+          nativeVid.style.cssText = 'position:absolute; top:0; left:0; width:100%; height:100%; background:#000;';
+          
+          // إذا تعذر التشغيل المباشر (بسبب حجم كبير جداً)، يعود تلقائياً لمشغل درايف
+          nativeVid.onerror = function() {
+            nativeVid.remove();
+            frame.style.display = 'block';
+          };
 
-    setInterval(() => {
-      if (!watermark) return;
-      watermark.style.top = (Math.floor(Math.random() * 70) + 10) + '%';
-      watermark.style.left = (Math.floor(Math.random() * 55) + 10) + '%';
-    }, 3500);
-
-    // 2. تكبير الشاشة داخل الصفحة بدون الخروج من المنصة
-    function toggleInPageFullscreen() {
-      const box = document.getElementById('video-box');
-      if (box) box.classList.toggle('inpage-fullscreen');
-    }
-
-    // 3. منع اختصارات الفحص وحفظ الصفحة
-    document.addEventListener('keydown', function (e) {
-      if (
-        (e.ctrlKey && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key)) ||
-        (e.ctrlKey && ['U', 'u', 'S', 's'].includes(e.key)) ||
-        e.key === 'F12'
-      ) {
-        e.preventDefault();
+          frame.style.display = 'none';
+          document.getElementById('player-box').appendChild(nativeVid);
+        }
       }
     });
+    if (frame) obs.observe(frame, { attributes: true, attributeFilter: ['src'] });
   </script>
 </body>
 </html>
-
 
 
 
