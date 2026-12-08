@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
@@ -12,6 +14,7 @@
       -webkit-user-select: none;
     }
 
+    /* حاوية المشغل الموحد (يوتيوب + درايف) */
     .custom-yt-wrapper {
       position: relative;
       border-radius: 14px;
@@ -29,6 +32,7 @@
       background: #000;
     }
 
+    /* قص الشريط العلوي والسفلي ليوتيوب ودرايف لإخفاء جميع الأزرار والشعارات */
     .yt-frame-area iframe,
     .yt-frame-area #yt-api-player {
       position: absolute;
@@ -40,6 +44,7 @@
       pointer-events: none;
     }
 
+    /* درع تفاعل شفاف يغطي الفيديو بالكامل لمنع النقر أو نسخ الرابط */
     .interaction-shield {
       position: absolute;
       inset: 0;
@@ -48,6 +53,7 @@
       cursor: pointer;
     }
 
+    /* العلامة المائية المتحركة باسم ورقم الطالب */
     #student-watermark {
       position: absolute;
       z-index: 25;
@@ -64,7 +70,7 @@
       white-space: nowrap;
     }
 
-    /* شريط التحكم المضغوط للموبايل عشان زرار التكبير يبان بوضوح */
+    /* شريط التحكم المضغوط الخاص بمنصة أ/ مصطفى الشبكشي */
     .custom-controls-bar {
       background: #0b132b;
       color: #fff;
@@ -113,7 +119,7 @@
       flex-shrink: 0;
     }
 
-        /* وضع ملء الشاشة الموحد للكمبيوتر والموبايل بدون اختفاء */
+    /* وضع ملء الشاشة الموحد للكمبيوتر والموبايل */
     .custom-yt-wrapper.cinema-fs {
       position: fixed !important;
       top: 0 !important;
@@ -127,7 +133,6 @@
       flex-direction: column !important;
       justify-content: center !important;
       background: #000 !important;
-      transform: none !important;
     }
 
     .custom-yt-wrapper.cinema-fs .yt-frame-area {
@@ -136,8 +141,6 @@
       height: 100%;
       padding-bottom: 0;
     }
-
-
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -151,15 +154,18 @@
   <div class="container">
     <h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>
     
+    <!-- إطار مخفي يستقبل الرابط من app.js -->
     <iframe id="lesson-video" src="" style="display:none;"></iframe>
 
+    <!-- المشغل الخاص بالمنصة (يدعم يوتيوب وجوجل درايف) -->
     <div class="custom-yt-wrapper" id="custom-wrapper">
       <div class="yt-frame-area" onclick="togglePlayPause()">
-        <div class="interaction-shield"></div>
+        <div class="interaction-shield" id="shield-layer"></div>
         <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
         <div id="yt-api-player"></div>
       </div>
 
+      <!-- شريط أزرار التحكم الخاص بك -->
       <div class="custom-controls-bar" id="controls-bar" style="display:none;">
         <button type="button" class="ctrl-btn" id="play-pause-btn" onclick="togglePlayPause()">▶️</button>
         <button type="button" class="ctrl-btn" onclick="skipTime(-10)" title="رجوع 10 ثواني">⏪</button>
@@ -177,16 +183,16 @@
       <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
     </div>
   </div>
-  <!-- تأكد من وضع رابط Supabase الكامل هنا -->
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+ <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
-  <!-- تأكد من وضع رابط YouTube IFrame API الكامل هنا -->
-  <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
     let ytPlayer = null;
+    let html5Video = null;
+    let activeMode = 'none'; // 'youtube' أو 'drive_video' أو 'drive_fallback'
     let ytReady = false;
     let pendingVideoId = null;
     const speeds = [1, 1.25, 1.5, 2, 0.75];
@@ -205,30 +211,97 @@
       watermark.style.left = (Math.floor(Math.random() * 55) + 10) + '%';
     }, 3500);
 
-    // 2. استخراج ID فيديو يوتيوب عند تحميل الحصة
+    // 2. مراقبة الرابط القادم من app.js (سواء يوتيوب أو جوجل درايف)
     const hiddenFrame = document.getElementById('lesson-video');
+    const playerArea = document.getElementById('yt-api-player');
+    const controlsBar = document.getElementById('controls-bar');
+    const shieldLayer = document.getElementById('shield-layer');
+
+    const ytDomain = 'youtube' + '.com';
+    const driveDomain = 'drive.google' + '.com';
+
     const obs = new MutationObserver(() => {
       const src = hiddenFrame.src || '';
-      if (src.includes('/embed/')) {
+      if (!src) return;
+
+      // أ) في حالة رابط يوتيوب
+      if (src.includes(ytDomain)) {
         const vidId = src.split('/embed/')[1].split('?')[0];
         if (vidId) {
+          activeMode = 'youtube';
           pendingVideoId = vidId;
-          if (ytReady) createCustomYouTubePlayer(vidId);
+          if (ytReady) {
+            createCustomYouTubePlayer(vidId);
+          } else {
+            const ytTag = document.createElement('script');
+            ytTag.src = 'https://www.' + ytDomain + '/iframe_api';
+            document.head.appendChild(ytTag);
+          }
+        }
+      }
+      // ب) في حالة رابط جوجل درايف
+      else if (src.includes(driveDomain)) {
+        const match = src.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) {
+          setupDriveCustomPlayer(match[1], src);
         }
       }
     });
-    if (hiddenFrame) obs.observe(hiddenFrame, { attributes: true, attributeFilter: ['src'] });
 
+    if (hiddenFrame) {
+      obs.observe(hiddenFrame, { attributes: true, attributeFilter: ['src'] });
+    }
+
+    // 3. تشغيل فيديوهات جوجل درايف بنفس شريط التحكم وإخفاء شعار درايف
+    function setupDriveCustomPlayer(fileId, fallbackEmbedUrl) {
+      const streamUrl = 'https://' + driveDomain + '/uc?export=download&id=' + fileId;
+      playerArea.innerHTML = '';
+
+      const vid = document.createElement('video');
+      vid.src = streamUrl;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+      vid.style.cssText = 'position:absolute; top:60px; left:0; width:100%; height:calc(100% - 120px); object-fit:contain; background:#000;';
+
+      vid.onloadedmetadata = () => {
+        activeMode = 'drive_video';
+        html5Video = vid;
+        controlsBar.style.display = 'flex';
+        updateProgressBar();
+      };
+
+      vid.onplay = () => { document.getElementById('play-pause-btn').innerText = '⏸️'; };
+      vid.onpause = () => { document.getElementById('play-pause-btn').innerText = '▶️'; };
+
+      // إذا كان الفيديو ضخم جداً ورفض درايف البث المباشر: يفتح المشغل المحمي مع قص الشريط العلوي
+      vid.onerror = () => {
+        activeMode = 'drive_fallback';
+        controlsBar.style.display = 'none';
+        if (shieldLayer) {
+          shieldLayer.style.height = '65px';
+          shieldLayer.style.bottom = 'auto';
+        }
+        playerArea.innerHTML = `<iframe src="${fallbackEmbedUrl}" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0; pointer-events:auto;" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      };
+
+      playerArea.appendChild(vid);
+    }
+
+    // 4. تشغيل فيديوهات يوتيوب بنفس شريط التحكم وإخفاء شعار يوتيوب
     function onYouTubeIframeAPIReady() {
       ytReady = true;
-      if (pendingVideoId) createCustomYouTubePlayer(pendingVideoId);
+      if (pendingVideoId && activeMode === 'youtube') {
+        createCustomYouTubePlayer(pendingVideoId);
+      }
     }
 
     function createCustomYouTubePlayer(videoId) {
-      document.getElementById('controls-bar').style.display = 'flex';
+      controlsBar.style.display = 'flex';
       ytPlayer = new YT.Player('yt-api-player', {
         videoId: videoId,
+        host: 'https://www.' + ytDomain,
         playerVars: {
+          origin: window.location.origin,
           controls: 0,
           disablekb: 1,
           fs: 0,
@@ -241,57 +314,63 @@
         events: {
           onStateChange: (event) => {
             const btn = document.getElementById('play-pause-btn');
-            if (event.data === YT.PlayerState.PLAYING) {
-              btn.innerText = '⏸️';
-            } else {
-              btn.innerText = '▶️';
-            }
+            btn.innerText = (event.data === YT.PlayerState.PLAYING) ? '⏸️' : '▶️';
           }
         }
       });
-
-      setInterval(updateProgressBar, 500);
     }
 
+    // 5. أزرار التحكم الموحدة (يوتيوب + درايف)
     function togglePlayPause() {
-      if (!ytPlayer || !ytPlayer.getPlayerState) return;
-      const state = ytPlayer.getPlayerState();
-      if (state === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
-      else ytPlayer.playVideo();
-    }
-
-    function skipTime(sec) {
-      if (!ytPlayer || !ytPlayer.getCurrentTime) return;
-      ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + sec), true);
-    }
-
-    function seekVideo(percent) {
-      if (!ytPlayer || !ytPlayer.getDuration) return;
-      const duration = ytPlayer.getDuration();
-      ytPlayer.seekTo((percent / 100) * duration, true);
-    }
-
-    function changeSpeed() {
-      if (!ytPlayer || !ytPlayer.setPlaybackRate) return;
-      speedIdx = (speedIdx + 1) % speeds.length;
-      const newSpeed = speeds[speedIdx];
-      ytPlayer.setPlaybackRate(newSpeed);
-      document.getElementById('speed-btn').innerText = newSpeed + 'x';
-    }
-
-    function toggleMute() {
-      if (!ytPlayer) return;
-      const btn = document.getElementById('mute-btn');
-      if (ytPlayer.isMuted()) {
-        ytPlayer.unMute();
-        btn.innerText = '🔊';
-      } else {
-        ytPlayer.mute();
-        btn.innerText = '🔇';
+      if (activeMode === 'youtube' && ytPlayer && ytPlayer.getPlayerState) {
+        const state = ytPlayer.getPlayerState();
+        if (state === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+        else ytPlayer.playVideo();
+      } else if (activeMode === 'drive_video' && html5Video) {
+        if (html5Video.paused) html5Video.play();
+        else html5Video.pause();
       }
     }
 
-        function toggleCinemaFs() {
+    function skipTime(sec) {
+      if (activeMode === 'youtube' && ytPlayer && ytPlayer.getCurrentTime) {
+        ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + sec), true);
+      } else if (activeMode === 'drive_video' && html5Video) {
+        html5Video.currentTime = Math.max(0, Math.min(html5Video.duration || 0, html5Video.currentTime + sec));
+      }
+    }
+
+    function seekVideo(percent) {
+      if (activeMode === 'youtube' && ytPlayer && ytPlayer.getDuration) {
+        ytPlayer.seekTo((percent / 100) * ytPlayer.getDuration(), true);
+      } else if (activeMode === 'drive_video' && html5Video && html5Video.duration) {
+        html5Video.currentTime = (percent / 100) * html5Video.duration;
+      }
+    }
+
+    function changeSpeed() {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      const newSpeed = speeds[speedIdx];
+      document.getElementById('speed-btn').innerText = newSpeed + 'x';
+      if (activeMode === 'youtube' && ytPlayer && ytPlayer.setPlaybackRate) {
+        ytPlayer.setPlaybackRate(newSpeed);
+      } else if (activeMode === 'drive_video' && html5Video) {
+        html5Video.playbackRate = newSpeed;
+      }
+    }
+
+    function toggleMute() {
+      const btn = document.getElementById('mute-btn');
+      if (activeMode === 'youtube' && ytPlayer) {
+        if (ytPlayer.isMuted()) { ytPlayer.unMute(); btn.innerText = '🔊'; }
+        else { ytPlayer.mute(); btn.innerText = '🔇'; }
+      } else if (activeMode === 'drive_video' && html5Video) {
+        html5Video.muted = !html5Video.muted;
+        btn.innerText = html5Video.muted ? '🔇' : '🔊';
+      }
+    }
+
+    function toggleCinemaFs() {
       const wrapper = document.getElementById('custom-wrapper');
       if (!wrapper) return;
       const isFs = wrapper.classList.toggle('cinema-fs');
@@ -306,7 +385,6 @@
       }
     }
 
-
     function formatTime(s) {
       s = Math.floor(s || 0);
       const mins = Math.floor(s / 60);
@@ -315,18 +393,25 @@
     }
 
     function updateProgressBar() {
-      if (!ytPlayer || !ytPlayer.getCurrentTime || !ytPlayer.getDuration) return;
-      const cur = ytPlayer.getCurrentTime();
-      const dur = ytPlayer.getDuration();
+      let cur = 0, dur = 0;
+      if (activeMode === 'youtube' && ytPlayer && ytPlayer.getCurrentTime && ytPlayer.getDuration) {
+        cur = ytPlayer.getCurrentTime();
+        dur = ytPlayer.getDuration();
+      } else if (activeMode === 'drive_video' && html5Video) {
+        cur = html5Video.currentTime;
+        dur = html5Video.duration;
+      }
       if (dur > 0) {
         document.getElementById('seek-slider').value = (cur / dur) * 100;
         document.getElementById('time-text').innerText = `${formatTime(cur)} / ${formatTime(dur)}`;
       }
     }
+
+    setInterval(updateProgressBar, 500);
   </script>
 </body>
 </html>
 
-
+    
 
 
