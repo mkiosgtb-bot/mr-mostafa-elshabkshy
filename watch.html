@@ -18,45 +18,35 @@
       background: #000 !important;
     }
 
-    /* درع حماية علوي يغطي عنوان الفيديو وزر المشاركة على اللابتوب وزر الفتح الخارجي */
+    /* درع حماية يغطي زرار الفتح في نافذة خارجية في الزاوية العلوية اليمنى والشريط العلوي */
     .drive-popout-shield {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 55px;
-      z-index: 9999;
+      height: 60px;
+      z-index: 25;
       background: rgba(0, 0, 0, 0.01);
       pointer-events: auto;
-      touch-action: none;
     }
 
-    /* درع حماية سفلي للموبايل: يغطي الشريط بالكامل (لوجو يوتيوب، المقترحات، وسهم المشاركة) */
+    /* درع حماية سفلي يقفل الشريط بالكامل تحت شريط التقديم على الموبايل واللابتوب */
     .youtube-bottom-shield {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
       height: 58px;
-      z-index: 9999;
+      z-index: 26;
       background: rgba(0, 0, 0, 0.01);
       pointer-events: auto;
       touch-action: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* على شاشات اللابتوب والكمبيوتر: يترك فتحة صغيرة لزرار التكبير على اليمين */
-    @media (min-width: 769px) {
-      .youtube-bottom-shield {
-        right: 55px;
-        height: 50px;
-      }
     }
 
     /* العلامة المائية المتحركة باسم ورقم الطالب */
     #student-watermark {
       position: absolute;
-      z-index: 10000;
+      z-index: 30;
       pointer-events: none;
       background: rgba(15, 23, 42, 0.55);
       color: rgba(255, 255, 255, 0.85);
@@ -83,8 +73,8 @@
     <h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>
     
     <div class="video-container" id="player-container">
-      <div class="drive-popout-shield" id="popout-shield" onclick="return false;" ontouchstart="return false;"></div>
-      <div class="youtube-bottom-shield" id="yt-bottom-shield" onclick="return false;" ontouchstart="return false;"></div>
+      <div class="drive-popout-shield" id="popout-shield"></div>
+      <div class="youtube-bottom-shield" id="yt-bottom-shield"></div>
       <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
       <iframe id="lesson-video" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
@@ -95,7 +85,7 @@
     </div>
   </div>
 
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+ <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
