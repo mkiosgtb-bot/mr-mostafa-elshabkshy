@@ -21,13 +21,28 @@
   <div class="container">
     <h2 class="section-title">جميع الكورسات والامتحانات الإلكترونية</h2>
     
-    <!-- أزرار الفلترة -->
-    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:35px;">
-      <button onclick="filterCourses('all', this)" class="btn btn-outline filter-btn active-filter">الكل</button>
-      <button onclick="filterCourses('ابتدائي', this)" class="btn btn-outline filter-btn">المرحلة الابتدائية</button>
-      <button onclick="filterCourses('إعدادي', this)" class="btn btn-outline filter-btn">المرحلة الإعدادية</button>
-      <button onclick="filterCourses('ثانوي', this)" class="btn btn-outline filter-btn">المرحلة الثانوية</button>
-      <button onclick="filterCourses('exams', this)" class="btn btn-accent filter-btn">📝 الامتحانات العامة فقط</button>
+    <!-- أزرار المراحل الرئيسية (إعدادي وثانوي فقط) -->
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+      <button onclick="selectMainStage('all', this)" class="btn btn-outline filter-btn active-filter">الكل</button>
+      <button onclick="selectMainStage('إعدادي', this)" class="btn btn-outline filter-btn">المرحلة الإعدادية</button>
+      <button onclick="selectMainStage('ثانوي', this)" class="btn btn-outline filter-btn">المرحلة الثانوية</button>
+      <button onclick="selectMainStage('exams', this)" class="btn btn-accent filter-btn">📝 الامتحانات العامة فقط</button>
+    </div>
+
+    <!-- أزرار الصفوف الفرعية للإعدادي -->
+    <div id="sub-prep" style="display:none; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:30px; padding:15px; background:white; border-radius:12px; border:1px solid #e2e8f0;">
+      <button onclick="filterBySubGrade('إعدادي', 'all', this)" class="btn btn-outline sub-btn active-filter">كل الإعدادي</button>
+      <button onclick="filterBySubGrade('إعدادي', 'الأول الإعدادي', this)" class="btn btn-outline sub-btn">الصف الأول الإعدادي</button>
+      <button onclick="filterBySubGrade('إعدادي', 'الثاني الإعدادي', this)" class="btn btn-outline sub-btn">الصف الثاني الإعدادي</button>
+      <button onclick="filterBySubGrade('إعدادي', 'الثالث الإعدادي', this)" class="btn btn-outline sub-btn">الصف الثالث الإعدادي</button>
+    </div>
+
+    <!-- أزرار الصفوف الفرعية للثانوي -->
+    <div id="sub-sec" style="display:none; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:30px; padding:15px; background:white; border-radius:12px; border:1px solid #e2e8f0;">
+      <button onclick="filterBySubGrade('ثانوي', 'all', this)" class="btn btn-outline sub-btn active-filter">كل الثانوي</button>
+      <button onclick="filterBySubGrade('ثانوي', 'الأول الثانوي', this)" class="btn btn-outline sub-btn">الصف الأول الثانوي</button>
+      <button onclick="filterBySubGrade('ثانوي', 'الثاني الثانوي', this)" class="btn btn-outline sub-btn">الصف الثاني الثانوي</button>
+      <button onclick="filterBySubGrade('ثانوي', 'الثالث الثانوي', this)" class="btn btn-outline sub-btn">الصف الثالث الثانوي</button>
     </div>
 
     <div class="grid" id="courses-list"></div>
@@ -37,9 +52,10 @@
     <p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p>
   </footer>
 
- <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
+
