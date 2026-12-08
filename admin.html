@@ -32,14 +32,24 @@
           <div class="form-group">
             <label>المرحلة الدراسية</label>
             <select id="c-stage" required>
-              <option value="ابتدائي">المرحلة الابتدائية</option>
               <option value="إعدادي">المرحلة الإعدادية</option>
               <option value="ثانوي">المرحلة الثانوية</option>
             </select>
           </div>
           <div class="form-group">
-            <label>الصف الدراسي بالتفصيل</label>
-            <input type="text" id="c-grade" required placeholder="مثال: الصف الثالث الإعدادي">
+            <label>الصف الدراسي</label>
+            <select id="c-grade" required>
+              <optgroup label="المرحلة الإعدادية">
+                <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+                <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+              </optgroup>
+              <optgroup label="المرحلة الثانوية">
+                <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+              </optgroup>
+            </select>
           </div>
           <div class="form-group">
             <label>السعر (جنيه) - اكتب 0 للحصة المجانية</label>
@@ -50,14 +60,14 @@
             <input type="url" id="c-video" required placeholder="ضع رابط درايف أو يوتيوب هنا مباشرة...">
           </div>
           <div class="form-group">
-            <label>رابط مذكرة الحصة PDF (اختياري - جوجل درايف أو رابط مباشر)</label>
+            <label>رابط مذكرة الحصة PDF (اختياري)</label>
             <input type="url" id="c-pdf" placeholder="ضع رابط المذكرة PDF هنا إن وجد...">
           </div>
           <button type="submit" class="btn" style="width:100%;">نشر الكورس على المنصة</button>
         </form>
       </div>
 
-      <!-- 2. إنشاء امتحان عام مستقل (حتى لو مفيش حصص) -->
+      <!-- 2. إنشاء امتحان عام مستقل (بدون حصة فيديو) -->
       <div class="card exam-card">
         <h3>📋 إنشاء امتحان عام مستقل (بدون حصة فيديو)</h3>
         <p style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">أنشئ امتحاناً مستقلاً لأي صف ثم أضف له الأسئلة بالصور أو الكتابة.</p>
@@ -69,14 +79,24 @@
           <div class="form-group">
             <label>المرحلة الدراسية</label>
             <select id="e-stage" required>
-              <option value="ابتدائي">المرحلة الابتدائية</option>
               <option value="إعدادي">المرحلة الإعدادية</option>
               <option value="ثانوي">المرحلة الثانوية</option>
             </select>
           </div>
           <div class="form-group">
-            <label>الصف الدراسي بالتفصيل</label>
-            <input type="text" id="e-grade" required placeholder="مثال: الصف الأول الثانوي">
+            <label>الصف الدراسي</label>
+            <select id="e-grade" required>
+              <optgroup label="المرحلة الإعدادية">
+                <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+                <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+              </optgroup>
+              <optgroup label="المرحلة الثانوية">
+                <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+              </optgroup>
+            </select>
           </div>
           <div class="form-group">
             <label>السعر (جنيه) - اكتب 0 للامتحان المجاني</label>
@@ -177,12 +197,10 @@
     <p>لوحة تحكم منصة أ/ مصطفى الشبكشي للرياضيات © 2026</p>
   </footer>
 
-
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/database.js"></script>
   <script src="js/admin.js"></script>
   <script>
-    // توليد الأكواد
     async function handleGenerateCodes() {
       const btn = document.getElementById('generate-codes-btn');
       const count = parseInt(document.getElementById('codes-count').value);
@@ -207,7 +225,6 @@
       alert('تم نسخ الأكواد بنجاح!');
     }
 
-    // عرض الكورسات والامتحانات في لوحة الأدمن
     async function loadAdminCoursesList() {
       const container = document.getElementById('admin-courses-list');
       const courses = await fetchCloudCourses();
@@ -246,7 +263,6 @@
 
     loadAdminCoursesList();
 
-    // قائمة الطلاب المشتركين
     async function loadSubscribedStudents() {
       const box = document.getElementById('students-phones-list');
       box.innerHTML = '<p>جاري تحميل الأرقام...</p>';
@@ -280,7 +296,6 @@
       }
     }
 
-    // عرض درجات الطلاب في الامتحانات
     async function loadExamResultsAdmin() {
       const box = document.getElementById('exam-results-list');
       box.innerHTML = '<p>جاري تحميل الدرجات...</p>';
@@ -319,9 +334,6 @@
   </script>
 </body>
 </html>
-
-
-
 
 
 
