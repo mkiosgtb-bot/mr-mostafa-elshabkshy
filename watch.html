@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="manifest.json">
-
-  <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
+  <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي (إعدادي وثانوي)</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
   <style>
@@ -144,32 +142,30 @@
       padding-bottom: 0;
     }
 
-/* إخفاء شريط التحكم عند التكبير لإظهار الفيديو فقط */
-.custom-yt-wrapper.cinema-fs .custom-controls-bar {
-  display: none !important;
-}
+    /* إخفاء شريط التحكم عند التكبير لإظهار الفيديو فقط */
+    .custom-yt-wrapper.cinema-fs .custom-controls-bar {
+      display: none !important;
+    }
 
-/* زر صغير في الزاوية لإلغاء التكبير عند الحاجة */
-#exit-cinema-btn {
-  display: none;
-  position: fixed;
-  top: 15px;
-  left: 15px;
-  z-index: 100000;
-  background: rgba(15, 23, 42, 0.65);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-}
+    /* زر صغير في الزاوية لإلغاء التكبير */
+    #exit-cinema-btn {
+      display: none;
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 100000;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-.custom-yt-wrapper.cinema-fs #exit-cinema-btn {
-  display: block;
-}
-
-    
+    .custom-yt-wrapper.cinema-fs #exit-cinema-btn {
+      display: block;
+    }
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -189,7 +185,6 @@
     <!-- المشغل الخاص بالمنصة (يدعم يوتيوب وجوجل درايف) -->
     <div class="custom-yt-wrapper" id="custom-wrapper">
       <button type="button" id="exit-cinema-btn" onclick="toggleCinemaFs()">✖ تصغير</button>
-
       <div class="yt-frame-area" onclick="togglePlayPause()">
         <div class="interaction-shield" id="shield-layer"></div>
         <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
@@ -214,16 +209,24 @@
       <a id="lesson-exam-btn" href="exam.html" class="btn btn-accent">📝 ابدأ امتحان الحصة الآن</a>
     </div>
   </div>
-
- <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
 
   <script>
+    // التحقق من أن الطالب مسجل في المرحلة الإعدادية أو الثانوية فقط
+    try {
+      const currentSt = JSON.parse(localStorage.getItem('current_student'));
+      if (currentSt && currentSt.grade && currentSt.grade.includes('ابتدائي')) {
+        alert('⚠️ هذه المنصة مخصصة للمرحلة الإعدادية والثانوية فقط.');
+        window.location.href = 'courses.html';
+      }
+    } catch (e) {}
+
     let ytPlayer = null;
     let html5Video = null;
-    let activeMode = 'none'; // 'youtube' أو 'drive_video' أو 'drive_fallback'
+    let activeMode = 'none';
     let ytReady = false;
     let pendingVideoId = null;
     const speeds = [1, 1.25, 1.5, 2, 0.75];
@@ -255,7 +258,6 @@
       const src = hiddenFrame.src || '';
       if (!src) return;
 
-      // أ) في حالة رابط يوتيوب
       if (src.includes(ytDomain)) {
         const vidId = src.split('/embed/')[1].split('?')[0];
         if (vidId) {
@@ -269,9 +271,7 @@
             document.head.appendChild(ytTag);
           }
         }
-      }
-      // ب) في حالة رابط جوجل درايف
-      else if (src.includes(driveDomain)) {
+      } else if (src.includes(driveDomain)) {
         const match = src.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
         if (match && match[1]) {
           setupDriveCustomPlayer(match[1], src);
@@ -304,7 +304,6 @@
       vid.onplay = () => { document.getElementById('play-pause-btn').innerText = '⏸️'; };
       vid.onpause = () => { document.getElementById('play-pause-btn').innerText = '▶️'; };
 
-      // إذا كان الفيديو ضخم جداً ورفض درايف البث المباشر: يفتح المشغل المحمي مع قص الشريط العلوي
       vid.onerror = () => {
         activeMode = 'drive_fallback';
         controlsBar.style.display = 'none';
@@ -400,8 +399,8 @@
         btn.innerText = html5Video.muted ? '🔇' : '🔊';
       }
     }
+
     function toggleCinemaFs() {
-      // لو الفيديو شغال بث مباشر على الآيفون، افتح مشغل آبل الأصلي بملء الشاشة فوراً
       if (activeMode === 'drive_video' && html5Video && html5Video.webkitEnterFullscreen) {
         html5Video.webkitEnterFullscreen();
         return;
