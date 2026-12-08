@@ -475,3 +475,9 @@ footer {
   .hero-image img { width: 220px; height: 220px; }
   .form-box { margin: 25px 15px; padding: 24px; }
 }
+
+
+.video-container iframe {
+  top: -45px !important;
+  height: calc(100% + 45px) !important;
+}
