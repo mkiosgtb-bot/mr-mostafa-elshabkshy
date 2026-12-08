@@ -6,66 +6,49 @@
   <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
- <style>
+  <style>
     body {
       user-select: none;
       -webkit-user-select: none;
     }
 
-    .secure-video-box {
+    /* حاوية المشغل الخاص بالمنصة */
+    .custom-yt-wrapper {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .yt-frame-area {
       position: relative;
       padding-bottom: 56.25%;
       height: 0;
       overflow: hidden;
-      border-radius: 14px;
       background: #000;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     }
 
-    .secure-video-box iframe {
+    /* تكبير الإطار قليلاً رأسياً لقص الشريط العلوي والسفلي ليوتيوب تماماً */
+    .yt-frame-area iframe,
+    .yt-frame-area #yt-api-player {
       position: absolute;
-      top: 0;
+      top: -60px;
       left: 0;
       width: 100%;
-      height: 100%;
+      height: calc(100% + 120px);
       border: 0;
+      pointer-events: none;
     }
 
-    /* 1. حظر أزرار Share و Like و Watch Later في الزاوية العلوية اليمنى على الكمبيوتر */
-    .vimeo-right-blocker {
+    /* طبقة تفاعل شفافة فوق الفيديو تمنع النقر على يوتيوب وتسمح بالتشغيل/الإيقاف باللمس */
+    .interaction-shield {
       position: absolute;
-      top: 0;
-      right: 0;
-      width: 75px;
-      height: 170px;
-      z-index: 20;
+      inset: 0;
+      z-index: 15;
       background: transparent;
-      pointer-events: auto;
-    }
-
-    /* 2. حظر الشريط العلوي بالكامل لمنع نسخ العنوان أو الرابط */
-    .top-click-blocker {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      z-index: 20;
-      background: transparent;
-      pointer-events: auto;
-    }
-
-    /* 3. تغطية كلمة Vimeo الصغيرة في الزاوية السفلية اليمنى */
-    .vimeo-logo-blocker {
-      position: absolute;
-      bottom: 8px;
-      right: 8px;
-      width: 85px;
-      height: 32px;
-      z-index: 20;
-      background: transparent;
-      pointer-events: auto;
+      cursor: pointer;
     }
 
     /* العلامة المائية المتحركة باسم ورقم الطالب */
@@ -73,62 +56,82 @@
       position: absolute;
       z-index: 25;
       pointer-events: none;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       color: rgba(255, 255, 255, 0.85);
       padding: 4px 12px;
       border-radius: 6px;
       font-size: 0.85rem;
       font-weight: 800;
       transition: top 2.5s ease-in-out, left 2.5s ease-in-out;
-      top: 20%;
+      top: 18%;
       left: 15%;
       white-space: nowrap;
     }
 
-    /* وضع ملء الشاشة الموحد */
-    .secure-video-box.cinema-fullscreen {
+    /* شريط التحكم الخاص بمنصة أ/ مصطفى الشبكشي */
+    .custom-controls-bar {
+      background: #0b132b;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      direction: ltr;
+      border-top: 2px solid #f59e0b;
+      position: relative;
+      z-index: 30;
+    }
+
+    .ctrl-btn {
+      background: #1c2541;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: #2563eb;
+    }
+
+    #seek-slider {
+      flex: 1;
+      cursor: pointer;
+      accent-color: #f59e0b;
+      height: 6px;
+    }
+
+    .time-display {
+      font-size: 0.82rem;
+      font-family: monospace;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    /* وضع ملء الشاشة الموحد للآيفون والأندرويد والكمبيوتر */
+    .custom-yt-wrapper.cinema-fs {
       position: fixed !important;
       inset: 0 !important;
       width: 100vw !important;
       height: 100vh !important;
-      padding-bottom: 0 !important;
       z-index: 9999 !important;
       border-radius: 0 !important;
       margin: 0 !important;
-      background: #000 !important;
       display: flex !important;
-      align-items: center !important;
+      flex-direction: column !important;
       justify-content: center !important;
     }
 
-    .secure-video-box.cinema-fullscreen iframe {
-      position: relative !important;
-      width: 100% !important;
-      height: auto !important;
-      aspect-ratio: 16 / 9 !important;
-      max-height: 100vh !important;
-    }
-
-    #close-fs-btn {
-      display: none;
-      position: fixed;
-      top: 15px;
-      left: 15px;
-      z-index: 10000;
-      background: rgba(220, 38, 38, 0.9);
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .secure-video-box.cinema-fullscreen #close-fs-btn {
-      display: block;
+    .custom-yt-wrapper.cinema-fs .yt-frame-area {
+      flex: 1;
+      padding-bottom: 0;
+      height: 100%;
     }
   </style>
-
 </head>
 <body oncontextmenu="return false;">
   <nav>
@@ -141,15 +144,28 @@
   <div class="container">
     <h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>
     
-    <div class="secure-video-box">
-<h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>   
-      <button type="button" id="close-fs-btn" onclick="toggleCinemaFullscreen()">✖ تصغير الشاشة</button>
-      <div class="top-click-blocker"></div>
-      <div class="vimeo-right-blocker"></div>
-      <div class="vimeo-logo-blocker"></div>
-      <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
-      <iframe id="lesson-video" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-  
+    <!-- إطار مخفي يستقبل الرابط من app.js -->
+    <iframe id="lesson-video" src="" style="display:none;"></iframe>
+
+    <!-- المشغل الخاص بالمنصة -->
+    <div class="custom-yt-wrapper" id="custom-wrapper">
+      <div class="yt-frame-area" onclick="togglePlayPause()">
+        <div class="interaction-shield"></div>
+        <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
+        <div id="yt-api-player"></div>
+      </div>
+
+      <!-- أزرار التحكم الخاصة بالمنصة -->
+      <div class="custom-controls-bar" id="controls-bar" style="display:none;">
+        <button type="button" class="ctrl-btn" id="play-pause-btn" onclick="togglePlayPause()">▶️</button>
+        <button type="button" class="ctrl-btn" onclick="skipTime(-10)" title="رجوع 10 ثواني">⏪ 10s</button>
+        <button type="button" class="ctrl-btn" onclick="skipTime(10)" title="تقديم 10 ثواني">10s ⏩</button>
+        <input type="range" id="seek-slider" min="0" max="100" value="0" step="0.5" oninput="seekVideo(this.value)">
+        <span class="time-display" id="time-text">00:00 / 00:00</span>
+        <button type="button" class="ctrl-btn" id="speed-btn" onclick="changeSpeed()">1x</button>
+        <button type="button" class="ctrl-btn" id="mute-btn" onclick="toggleMute()">🔊</button>
+        <button type="button" class="ctrl-btn" onclick="toggleCinemaFs()">⛶</button>
+      </div>
     </div>
 
     <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:15px;">
@@ -158,30 +174,141 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
-    // تحريك العلامة المائية باسم ورقم الطالب
+    let ytPlayer = null;
+    let ytReady = false;
+    let pendingVideoId = null;
+    const speeds = [1, 1.25, 1.5, 2, 0.75];
+    let speedIdx = 0;
+
+    // 1. العلامة المائية المتحركة باسم ورقم الطالب
     const watermark = document.getElementById('student-watermark');
     try {
       const st = JSON.parse(localStorage.getItem('current_student'));
-      if (st && watermark) {
-        watermark.innerText = `${st.name} | ${st.phone}`;
-      }
+      if (st && watermark) watermark.innerText = `${st.name} | ${st.phone}`;
     } catch (e) {}
 
     setInterval(() => {
       if (!watermark) return;
-      watermark.style.top = (Math.floor(Math.random() * 60) + 18) + '%';
+      watermark.style.top = (Math.floor(Math.random() * 58) + 18) + '%';
       watermark.style.left = (Math.floor(Math.random() * 55) + 10) + '%';
     }, 3500);
+
+    // 2. استخراج ID فيديو يوتيوب عند تحميل الحصة
+    const hiddenFrame = document.getElementById('lesson-video');
+    const obs = new MutationObserver(() => {
+      const src = hiddenFrame.src || '';
+      if (src.includes('/embed/')) {
+        const vidId = src.split('/embed/')[1].split('?')[0];
+        if (vidId) {
+          pendingVideoId = vidId;
+          if (ytReady) createCustomYouTubePlayer(vidId);
+        }
+      }
+    });
+    if (hiddenFrame) obs.observe(hiddenFrame, { attributes: true, attributeFilter: ['src'] });
+
+    function onYouTubeIframeAPIReady() {
+      ytReady = true;
+      if (pendingVideoId) createCustomYouTubePlayer(pendingVideoId);
+    }
+
+    function createCustomYouTubePlayer(videoId) {
+      document.getElementById('controls-bar').style.display = 'flex';
+      ytPlayer = new YT.Player('yt-api-player', {
+        videoId: videoId,
+        playerVars: {
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          iv_load_policy: 3,
+          modestbranding: 1,
+          rel: 0,
+          showinfo: 0,
+          playsinline: 1
+        },
+        events: {
+          onStateChange: (event) => {
+            const btn = document.getElementById('play-pause-btn');
+            if (event.data === YT.PlayerState.PLAYING) {
+              btn.innerText = '⏸️';
+            } else {
+              btn.innerText = '▶️';
+            }
+          }
+        }
+      });
+
+      setInterval(updateProgressBar, 500);
+    }
+
+    function togglePlayPause() {
+      if (!ytPlayer || !ytPlayer.getPlayerState) return;
+      const state = ytPlayer.getPlayerState();
+      if (state === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+      else ytPlayer.playVideo();
+    }
+
+    function skipTime(sec) {
+      if (!ytPlayer || !ytPlayer.getCurrentTime) return;
+      ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + sec), true);
+    }
+
+    function seekVideo(percent) {
+      if (!ytPlayer || !ytPlayer.getDuration) return;
+      const duration = ytPlayer.getDuration();
+      ytPlayer.seekTo((percent / 100) * duration, true);
+    }
+
+    function changeSpeed() {
+      if (!ytPlayer || !ytPlayer.setPlaybackRate) return;
+      speedIdx = (speedIdx + 1) % speeds.length;
+      const newSpeed = speeds[speedIdx];
+      ytPlayer.setPlaybackRate(newSpeed);
+      document.getElementById('speed-btn').innerText = newSpeed + 'x';
+    }
+
+    function toggleMute() {
+      if (!ytPlayer) return;
+      const btn = document.getElementById('mute-btn');
+      if (ytPlayer.isMuted()) {
+        ytPlayer.unMute();
+        btn.innerText = '🔊';
+      } else {
+        ytPlayer.mute();
+        btn.innerText = '🔇';
+      }
+    }
+
+    function toggleCinemaFs() {
+      document.getElementById('custom-wrapper').classList.toggle('cinema-fs');
+    }
+
+    function formatTime(s) {
+      s = Math.floor(s || 0);
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function updateProgressBar() {
+      if (!ytPlayer || !ytPlayer.getCurrentTime || !ytPlayer.getDuration) return;
+      const cur = ytPlayer.getCurrentTime();
+      const dur = ytPlayer.getDuration();
+      if (dur > 0) {
+        document.getElementById('seek-slider').value = (cur / dur) * 100;
+        document.getElementById('time-text').innerText = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+    }
   </script>
 </body>
 </html>
-
 
 
 
