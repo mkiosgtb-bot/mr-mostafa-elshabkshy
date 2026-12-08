@@ -113,7 +113,7 @@
       flex-shrink: 0;
     }
 
-    /* وضع ملء الشاشة الموحد */
+       /* وضع ملء الشاشة للكمبيوتر */
     .custom-yt-wrapper.cinema-fs {
       position: fixed !important;
       inset: 0 !important;
@@ -125,12 +125,26 @@
       display: flex !important;
       flex-direction: column !important;
       justify-content: center !important;
+      background: #000 !important;
     }
 
     .custom-yt-wrapper.cinema-fs .yt-frame-area {
       flex: 1;
       padding-bottom: 0;
       height: 100%;
+    }
+
+    /* وضع ملء الشاشة بالعرض الكامل للموبايل */
+    @media (max-width: 768px) {
+      .custom-yt-wrapper.cinema-fs {
+        top: 50% !important;
+        left: 50% !important;
+        width: 100vh !important;
+        height: 100vw !important;
+        transform: translate(-50%, -50%) rotate(90deg) !important;
+      }
+    }
+
     }
   </style>
 </head>
