@@ -1,15 +1,1 @@
-{
-  "name": "منصة أ/ مصطفى الشبكشي",
-  "short_name": "أ/ مصطفى الشبكشي",
-  "start_url": "index.html",
-  "display": "standalone",
-  "background_color": "#0b132b",
-  "theme_color": "#0b132b",
-  "icons": [
-    {
-      "src": "image/IMG_E2061.JPG",
-      "sizes": "512x512",
-      "type": "image/jpeg"
-    }
-  ]
-}
+
