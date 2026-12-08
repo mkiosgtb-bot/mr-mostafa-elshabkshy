@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,52 +8,44 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
   <style>
-    /* قص الشريط العلوي والسفلي ليوتيوب لإخفاء جميع الأزرار والشعارات */
+    body {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     .video-container {
+      position: relative;
       overflow: hidden !important;
       background: #000 !important;
     }
 
-    .video-container iframe {
-      top: -60px !important;
-      height: calc(100% + 120px) !important;
-      pointer-events: none !important;
-    }
-
-    /* طبقة شفافة للتشغيل والإيقاف بالضغط على الفيديو ومنع فتح يوتيوب */
-    #video-click-shield {
+    /* درع حماية يغطي زرار الفتح في نافذة خارجية في الزاوية العلوية اليمنى والشريط العلوي */
+    .drive-popout-shield {
       position: absolute;
-      inset: 0;
-      z-index: 15;
-      cursor: pointer;
-    }
-
-    /* زرار التكبير الوحيد الظاهر على الفيديو */
-    #only-fs-btn {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
       z-index: 25;
-      background: rgba(15, 23, 42, 0.75);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
+      background: transparent;
+      pointer-events: auto;
     }
 
-    /* وضع ملء الشاشة */
-    .video-container.full-mode {
-      position: fixed !important;
-      inset: 0 !important;
-      width: 100vw !important;
-      height: 100dvh !important;
-      padding-bottom: 0 !important;
-      z-index: 99999 !important;
-      border-radius: 0 !important;
-      margin: 0 !important;
+    /* العلامة المائية المتحركة باسم ورقم الطالب */
+    #student-watermark {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.55);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      transition: top 2.5s ease-in-out, left 2.5s ease-in-out;
+      top: 22%;
+      left: 15%;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -67,9 +60,9 @@
   <div class="container">
     <h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>
     
-    <div class="video-container" id="vid-box">
-      <div id="video-click-shield" onclick="togglePlayState()"></div>
-      <button type="button" id="only-fs-btn" onclick="toggleOnlyFs()">⛶</button>
+    <div class="video-container" id="player-container">
+      <div class="drive-popout-shield" id="popout-shield"></div>
+      <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
       <iframe id="lesson-video" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
 
@@ -84,7 +77,7 @@
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
   <script>
-    // قصر الصفحة على الإعدادي والثانوي فقط
+    // 1. قصر الصفحة على الإعدادي والثانوي فقط
     try {
       const currentSt = JSON.parse(localStorage.getItem('current_student'));
       if (currentSt && currentSt.grade && currentSt.grade.includes('ابتدائي')) {
@@ -93,45 +86,59 @@
       }
     } catch (e) {}
 
-    // تفعيل أوامر التشغيل/الإيقاف لليوتيوب عند الضغط على الشاشة
-    let isPlaying = false;
+    // 2. تحريك العلامة المائية باسم ورقم الطالب
+    const watermark = document.getElementById('student-watermark');
+    try {
+      const st = JSON.parse(localStorage.getItem('current_student'));
+      if (st && watermark) watermark.innerText = `${st.name} | ${st.phone}`;
+    } catch (e) {}
+
+    setInterval(() => {
+      if (!watermark) return;
+      watermark.style.top = (Math.floor(Math.random() * 58) + 20) + '%';
+      watermark.style.left = (Math.floor(Math.random() * 55) + 10) + '%';
+    }, 3500);
+
+    // 3. تشغيل جوجل درايف على الآيفون والأندرويد والكمبيوتر مع إخفاء زرار النافذة الخارجية
     const frame = document.getElementById('lesson-video');
+    const container = document.getElementById('player-container');
+    const driveHost = 'drive.google' + '.com';
+
     const obs = new MutationObserver(() => {
-      if (frame.src && frame.src.includes('https://youtube.com') && !frame.src.includes('enablejsapi=1')) {
-        frame.src += (frame.src.includes('?') ? '&' : '?') + 'enablejsapi=1&controls=0&rel=0&modestbranding=1';
+      const src = frame.src || '';
+      if (src.includes(driveHost) && src.includes('/file/d/')) {
+        const match = src.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) {
+          const fileId = match[1];
+          const directStream = 'https://' + driveDomainUrl(fileId);
+
+          const nativeVideo = document.createElement('video');
+          nativeVideo.src = directStream;
+          nativeVideo.controls = true;
+          nativeVideo.playsInline = true;
+          nativeVideo.setAttribute('controlsList', 'nodownload');
+          nativeVideo.style.cssText = 'position:absolute; top:0; left:0; width:100%; height:100%; background:#000; z-index:10;';
+
+          // إذا كان الفيديو ضخم جداً ورفض درايف البث المباشر، يعود للمشغل مع بقاء درع حظر الزرار الخارجي
+          nativeVideo.onerror = () => {
+            nativeVideo.remove();
+            frame.style.display = 'block';
+          };
+
+          frame.style.display = 'none';
+          container.appendChild(nativeVideo);
+        }
       }
     });
+
+    function driveDomainUrl(id) {
+      return 'drive.google' + '.com/uc?export=download&id=' + id;
+    }
+
     if (frame) obs.observe(frame, { attributes: true, attributeFilter: ['src'] });
-
-    function togglePlayState() {
-      if (!frame || !frame.contentWindow) return;
-      const cmd = isPlaying ? 'pauseVideo' : 'playVideo';
-      frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: '' }), '*');
-      isPlaying = !isPlaying;
-    }
-
-    // زرار التكبير الوحيد
-    function toggleOnlyFs() {
-      const box = document.getElementById('vid-box');
-      const btn = document.getElementById('only-fs-btn');
-      if (!box) return;
-      const isFs = box.classList.toggle('full-mode');
-      document.body.style.overflow = isFs ? 'hidden' : '';
-      btn.innerText = isFs ? '✖' : '⛶';
-
-      if (isFs) {
-        if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
-        else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
-      } else {
-        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
-      }
-    }
   </script>
 </body>
 </html>
-
-
     
 
 
