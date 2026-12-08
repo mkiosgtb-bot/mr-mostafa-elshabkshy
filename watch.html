@@ -6,62 +6,37 @@
   <title>مشاهدة الحصة | منصة أ/ مصطفى الشبكشي</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="shortcut icon" href="image/IMG_E2061.JPG" type="image/jpeg">
-  
-  <!-- مكتبة مشغل الفيديو الاحترافي Plyr -->
-  <link rel="stylesheet" href="https://plyr.io" />
   <style>
     body {
       user-select: none;
       -webkit-user-select: none;
     }
 
-    :root {
-      --plyr-color-main: #2563eb;
-    }
-
-    .custom-player-wrapper {
-      position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #000;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    /* تغطية وحظر زرار المشاركة وعنوان يوتيوب العلوي */
+    /* درع شفاف يغطي الجزء العلوي فقط (زرار المشاركة + عنوان الفيديو) */
     .yt-top-shield {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 70px;
-      z-index: 25;
+      height: 75px;
+      z-index: 20;
       background: transparent;
       pointer-events: auto;
-    }
-
-    /* منع النقر المباشر على إطار يوتيوب الداخلي لعدم فتحه خارجياً */
-    .plyr__video-embed iframe {
-      pointer-events: none !important;
-    }
-
-    .plyr__video-embed {
-      padding-bottom: 56.25%;
     }
 
     /* العلامة المائية المتحركة باسم ورقم الطالب */
     #student-watermark {
       position: absolute;
-      z-index: 30;
+      z-index: 25;
       pointer-events: none;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.55);
       color: rgba(255, 255, 255, 0.85);
-      padding: 5px 12px;
+      padding: 4px 12px;
       border-radius: 6px;
       font-size: 0.85rem;
       font-weight: 800;
       transition: top 2.5s ease-in-out, left 2.5s ease-in-out;
-      top: 15%;
+      top: 22%;
       left: 15%;
       white-space: nowrap;
     }
@@ -78,24 +53,13 @@
   <div class="container">
     <h2 id="lesson-title" style="margin-bottom:15px;">جاري تحميل الحصة...</h2>
     
-    <!-- حاوية المشغل الاحترافي -->
-    <div class="custom-player-wrapper" id="player-wrapper">
-      <!-- درع حماية الجزء العلوي لمنع زر المشاركة -->
+    <div class="video-container">
+      <!-- درع حماية الجزء العلوي لمنع زرار المشاركة -->
       <div class="yt-top-shield"></div>
-      
-      <!-- العلامة المائية المتحركة -->
+      <!-- العلامة المائية -->
       <div id="student-watermark">منصة أ/ مصطفى الشبكشي</div>
-      
-      <!-- مشغل يوتيوب المدمج داخل Plyr -->
-      <div id="plyr-youtube-box" class="plyr__video-embed" style="display:none;">
-        <iframe id="plyr-yt-iframe" src="" allowfullscreen allowtransparency allow="autoplay"></iframe>
-      </div>
-
-      <!-- مشغل احتياطي للروابط الأخرى -->
-      <div class="video-container" id="fallback-box" style="margin-bottom:0;">
-        <div class="yt-top-shield"></div>
-        <iframe id="lesson-video" src="" allowfullscreen></iframe>
-      </div>
+      <!-- مشغل الفيديو -->
+      <iframe id="lesson-video" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
     </div>
 
     <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:15px;">
@@ -104,18 +68,13 @@
     </div>
   </div>
 
-  <footer>
-    <p>جميع الحقوق محفوظة © 2026 - منصة أ/ مصطفى الشبكشي</p>
-  </footer>
-
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/plyr/3.8.5/plyr.min.js"></script>
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/database.js"></script>
   <script src="js/app.js"></script>
 
   <script>
-    // 1. تشغيل العلامة المائية المتحركة باسم ورقم الطالب
+    // تحريك العلامة المائية باسم ورقم الطالب
     const watermark = document.getElementById('student-watermark');
     try {
       const st = JSON.parse(localStorage.getItem('current_student'));
@@ -126,61 +85,9 @@
 
     setInterval(() => {
       if (!watermark) return;
-      watermark.style.top = (Math.floor(Math.random() * 68) + 10) + '%';
+      watermark.style.top = (Math.floor(Math.random() * 60) + 20) + '%';
       watermark.style.left = (Math.floor(Math.random() * 55) + 10) + '%';
     }, 3500);
-
-    // 2. تحويل مشغل اليوتيوب تلقائياً لمشغل Plyr الخاص بالمنصة
-    const originalFrame = document.getElementById('lesson-video');
-    const ytBox = document.getElementById('plyr-youtube-box');
-    const ytIframe = document.getElementById('plyr-yt-iframe');
-    const fallbackBox = document.getElementById('fallback-box');
-
-    const observer = new MutationObserver(() => {
-      const src = originalFrame.src || '';
-      const ytHost = 'youtube' + '.com';
-      if (src.includes(ytHost)) {
-        const videoId = src.split('/embed/')[1].split('?')[0];
-        if (videoId) {
-          fallbackBox.style.display = 'none';
-          ytBox.style.display = 'block';
-          
-          ytIframe.src = 'https://www.' + ytHost + 'https://-nocookie.com' + videoId + '?origin=' + window.location.origin + '&iv_load_policy=3&modestbranding=1&playsinline=1&showinfo=0&rel=0&enablejsapi=1';
-          
-          const player = new Plyr('#plyr-youtube-box', {
-            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'settings', 'fullscreen'],
-            settings: ['speed'],
-            speed: { selected: 1, options: [0.75, 1, 1.25, 1.5, 2] },
-            youtube: { noCookie: true, rel: 0, showinfo: 0, iv_load_policy: 3, modestbranding: 1 }
-          });
-
-          // نقل العلامة المائية لداخل وضع ملء الشاشة عند التكبير
-          player.on('enterfullscreen', () => {
-            const container = document.querySelector('.plyr');
-            if (container && watermark) container.appendChild(watermark);
-          });
-          player.on('exitfullscreen', () => {
-            const wrapper = document.getElementById('player-wrapper');
-            if (wrapper && watermark) wrapper.appendChild(watermark);
-          });
-        }
-      }
-    });
-
-    if (originalFrame) {
-      observer.observe(originalFrame, { attributes: true, attributeFilter: ['src'] });
-    }
-
-    // 3. منع اختصارات الفحص وحفظ الصفحة
-    document.addEventListener('keydown', function (e) {
-      if (
-        (e.ctrlKey && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key)) ||
-        (e.ctrlKey && ['U', 'u', 'S', 's'].includes(e.key)) ||
-        e.key === 'F12'
-      ) {
-        e.preventDefault();
-      }
-    });
   </script>
 </body>
 </html>
