@@ -20,6 +20,16 @@ function getPlayableVideoUrl(rawUrl) {
   const url = (rawUrl || '').trim();
   if (!url) return '';
 
+  // دعم روابط Vimeo
+  if (url.includes('https://vimeo.com')) {
+    const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (vimeoMatch && vimeoMatch[1]) {
+      return 'https://vimeo.com' + vimeoMatch[1];
+    }
+  }
+
+
+  
   // 1. دعم روابط تطبيق ميجا MEGA
   const megaHost = 'mega' + '.nz';
   if (url.includes(megaHost)) {
