@@ -91,17 +91,22 @@ async function loadAllCourses() {
 
 // 1. عرض وفلترة الكورسات والامتحانات في صفحة courses.html
 const coursesList = document.getElementById('courses-list');
-async function renderCourses(stageFilter = 'all') {
+
+async function renderCourses(stageFilter = 'all', subGradeFilter = 'all') {
   if (!coursesList) return;
   coursesList.innerHTML = '<p style="text-align:center; grid-column:1/-1; font-weight:bold;">جاري تحميل المحتوى...</p>';
   
   const all = await loadAllCourses();
-  let filtered = all;
+  // استبعاد أي محتوى قديم خاص بالمرحلة الابتدائية
+  let filtered = all.filter(c => c.stage !== 'ابتدائي' && !(c.grade && c.grade.includes('ابتدائي')));
 
   if (stageFilter === 'exams') {
-    filtered = all.filter(c => c.video === '__EXAM_ONLY__');
+    filtered = filtered.filter(c => c.video === '__EXAM_ONLY__');
   } else if (stageFilter !== 'all') {
-    filtered = all.filter(c => c.stage === stageFilter || (c.grade && c.grade.includes(stageFilter)));
+    filtered = filtered.filter(c => c.stage === stageFilter || (c.grade && c.grade.includes(stageFilter)));
+    if (subGradeFilter !== 'all') {
+      filtered = filtered.filter(c => c.grade && c.grade.includes(subGradeFilter));
+    }
   }
   
   coursesList.innerHTML = filtered.length ? filtered.map(c => {
@@ -130,15 +135,36 @@ async function renderCourses(stageFilter = 'all') {
   }).join('') : '<p style="text-align:center; grid-column:1/-1;">لا توجد عناصر مضافة لهذا القسم حالياً.</p>';
 }
 
-function filterCourses(stage, btnEl) {
+function selectMainStage(stage, btnEl) {
   document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-filter'));
   if (btnEl) btnEl.classList.add('active-filter');
-  renderCourses(stage);
+
+  const subPrep = document.getElementById('sub-prep');
+  const subSec = document.getElementById('sub-sec');
+  if (subPrep) subPrep.style.display = 'none';
+  if (subSec) subSec.style.display = 'none';
+
+  if (stage === 'إعدادي' && subPrep) {
+    subPrep.style.display = 'flex';
+    subPrep.querySelectorAll('.sub-btn').forEach((b, i) => b.classList.toggle('active-filter', i === 0));
+  } else if (stage === 'ثانوي' && subSec) {
+    subSec.style.display = 'flex';
+    subSec.querySelectorAll('.sub-btn').forEach((b, i) => b.classList.toggle('active-filter', i === 0));
+  }
+
+  renderCourses(stage, 'all');
+}
+
+function filterBySubGrade(mainStage, subGrade, btnEl) {
+  document.querySelectorAll('.sub-btn').forEach(btn => btn.classList.remove('active-filter'));
+  if (btnEl) btnEl.classList.add('active-filter');
+  renderCourses(mainStage, subGrade);
 }
 
 if (coursesList) {
-  renderCourses('all');
+  renderCourses('all', 'all');
 }
+
 // 2. عرض تفاصيل الحصة وتفعيل الاشتراك الشهري في course-details.html
 const detailBox = document.getElementById('course-detail-box');
 if (detailBox) {
