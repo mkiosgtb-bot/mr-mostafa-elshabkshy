@@ -87,19 +87,22 @@ function compressImageFile(file, maxWidth = 900, quality = 0.78) {
 // تحميل الحصص والامتحانات في قائمة إضافة السؤال
 async function loadCoursesDropdown() {
   const select = document.getElementById('q-course-id');
-  if (!select) return;
+  const aiSelect = document.getElementById('ai-course-id');
   const courses = await fetchCloudCourses();
-  if (!courses || courses.length === 0) {
-    select.innerHTML = '<option value="">لا توجد حصص أو امتحانات منشورة بعد</option>';
-    return;
-  }
-  select.innerHTML = '<option value="">-- اختر الحصة أو الامتحان --</option>' + 
-    courses.map(c => {
-      const isExamOnly = c.video === '__EXAM_ONLY__';
-      const prefix = isExamOnly ? '📝 امتحان عام:' : '🎥 حصة:';
-      return `<option value="${c.id}">${prefix} ${c.title} (${c.grade})</option>`;
-    }).join('');
+  
+  const optionsHtml = (!courses || courses.length === 0)
+    ? '<option value="">لا توجد حصص أو امتحانات منشورة بعد</option>'
+    : '<option value="">-- اختر الحصة أو الامتحان --</option>' + 
+      courses.map(c => {
+        const isExamOnly = c.video === '__EXAM_ONLY__';
+        const prefix = isExamOnly ? '📝 امتحان عام:' : '🎥 حصة:';
+        return `<option value="${c.id}">${prefix} ${c.title} (${c.grade})</option>`;
+      }).join('');
+
+  if (select) select.innerHTML = optionsHtml;
+  if (aiSelect) aiSelect.innerHTML = optionsHtml;
 }
+
 loadCoursesDropdown();
 
 // 1. إضافة كورس / حصة جديدة + رابط مذكرة PDF اختياري
@@ -263,5 +266,226 @@ if (addQForm) {
       alert('❌ حدث خطأ أثناء معالجة الصورة: ' + err.message);
     }
   });
+}
+
+// =========================================================
+// 3. استخراج الأسئلة + الإجابات + الشرح من صورة بالذكاء الاصطناعي
+// =========================================================
+let extractedQuestionsData = [];
+
+// استرجاع مفتاح API المحفوظ في المتصفح تلقائياً
+const apiKeyInput = document.getElementById('gemini-api-key');
+if (apiKeyInput) {
+  apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+  apiKeyInput.addEventListener('change', () => {
+    localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
+  });
+}
+
+// تحويل الصورة إلى Base64 بجودة عالية لقراءة النصوص بوضوح
+function imageToBase64ForAI(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxDim = 1600;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        resolve(dataUrl.split(',')[1]);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function extractExamFromImage() {
+  const apiKey = document.getElementById('gemini-api-key').value.trim();
+  const fileInput = document.getElementById('ai-exam-image');
+  const btn = document.getElementById('ai-extract-btn');
+
+  if (!apiKey) {
+    alert('⚠️ يرجى إدخال مفتاح Gemini API أولاً!');
+    return;
+  }
+  localStorage.setItem('gemini_api_key', apiKey);
+
+  if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+    alert('⚠️ يرجى اختيار أو تصوير ورقة الأسئلة أولاً!');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = '⏳ جاري قراءة الورقة واستخراج الأسئلة والشرح...';
+
+  try {
+    const base64Image = await imageToBase64ForAI(fileInput.files[0]);
+
+    const promptText = `أنت مساعد خبير للمعلمين. استخرج جميع أسئلة الاختيار من متعدد الموجودة في هذه الصورة بدقة تامة.
+قواعد مهمة جداً:
+1. استخرج نص كل سؤال، والأربعة اختيارات الخاصة به (بدون حروف أ، ب، ج، د في بداية الاختيار).
+2. حدد رقم الإجابة الصحيحة (correctIndex) من 0 إلى 3 (حيث 0 للاختيار الأول، 1 للثاني، 2 للثالث، 3 للرابع). إذا كان هناك دائرة أو خط أو علامة على إجابة في الصورة فاعتمدها هي الصحيحة، وإلا فقم بحل السؤال علمياً وحدد الإجابة الصحيحة.
+3. اكتب شرحاً مبسطاً وواضحاً في سطر أو سطرين (explanation) يوضح للطالب خطوات الحل أو سبب اختيار هذه الإجابة الصحيحة.
+4. أرجع النتيجة بصيغة JSON Array فقط بدون أي كلام إضافي أو علامات markdown، بهذا الشكل الدقيق:
+[
+  {
+    "question": "نص السؤال",
+    "options": ["الاختيار 1", "الاختيار 2", "الاختيار 3", "الاختيار 4"],
+    "correctIndex": 0,
+    "explanation": "شرح مبسط لسبب صحة الإجابة"
+  }
+]`;
+
+const baseUrl = "https://generativelanguage.googleapis.com";
+const modelPath = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+const apiUrl = baseUrl + modelPath + apiKey;
+const response = await fetch(apiUrl, {
+
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: promptText },
+            { inline_data: { mime_type: 'image/jpeg', data: base64Image } }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: "application/json"
+        }
+      })
+    });
+
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error?.message || 'فشل الاتصال بخدمة الذكاء الاصطناعي');
+    }
+
+    const rawText = result.candidates[0].content.parts[0].text;
+    const cleanJson = rawText.replace(/```json|```/g, '').trim();
+    extractedQuestionsData = JSON.parse(cleanJson);
+
+    if (!Array.isArray(extractedQuestionsData) || extractedQuestionsData.length === 0) {
+      throw new Error('لم يتم العثور على أسئلة واضحة في الصورة.');
+    }
+
+    renderExtractedQuestionsPreview();
+  } catch (err) {
+    alert('❌ حدث خطأ: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '✨ استخراج الأسئلة والإجابات والشرح الآن';
+  }
+}
+
+function renderExtractedQuestionsPreview() {
+  const container = document.getElementById('ai-extracted-container');
+  const list = document.getElementById('ai-questions-list');
+  const countSpan = document.getElementById('ai-q-count');
+
+  countSpan.innerText = extractedQuestionsData.length;
+  container.style.display = 'block';
+
+  list.innerHTML = extractedQuestionsData.map((q, idx) => {
+    const opts = q.options || ['', '', '', ''];
+    return `
+      <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="color:#2563eb;">السؤال رقم (${idx + 1})</strong>
+          <button type="button" onclick="removeExtractedQuestion(${idx})" style="background:#fee2e2; color:#dc2626; border:none; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:12px;">حذف السؤال</button>
+        </div>
+        <input type="text" id="ai_q_${idx}" value="${(q.question || '').replace(/"/g, '&quot;')}" style="width:100%; margin-bottom:8px; font-weight:bold;">
+        
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+          <input type="text" id="ai_opt_${idx}_0" value="${(opts[0] || '').replace(/"/g, '&quot;')}" placeholder="الاختيار 1">
+          <input type="text" id="ai_opt_${idx}_1" value="${(opts[1] || '').replace(/"/g, '&quot;')}" placeholder="الاختيار 2">
+          <input type="text" id="ai_opt_${idx}_2" value="${(opts[2] || '').replace(/"/g, '&quot;')}" placeholder="الاختيار 3">
+          <input type="text" id="ai_opt_${idx}_3" value="${(opts[3] || '').replace(/"/g, '&quot;')}" placeholder="الاختيار 4">
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <label style="font-size:13px; color:#16a34a; font-weight:bold;">✔ الإجابة الصحيحة:</label>
+          <select id="ai_cor_${idx}" style="padding:5px; border-radius:6px; border:1px solid #16a34a;">
+            <option value="0" ${q.correctIndex == 0 ? 'selected' : ''}>الاختيار الأول (1)</option>
+            <option value="1" ${q.correctIndex == 1 ? 'selected' : ''}>الاختيار الثاني (2)</option>
+            <option value="2" ${q.correctIndex == 2 ? 'selected' : ''}>الاختيار الثالث (3)</option>
+            <option value="3" ${q.correctIndex == 3 ? 'selected' : ''}>الاختيار الرابع (4)</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size:13px; color:#475569;">💡 شرح الإجابة (يظهر للطالب بعد التسليم):</label>
+          <textarea id="ai_exp_${idx}" rows="2" style="width:100%; font-size:13px; padding:6px; border:1px solid #cbd5e1; border-radius:6px;">${q.explanation || ''}</textarea>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function removeExtractedQuestion(idx) {
+  extractedQuestionsData.splice(idx, 1);
+  if (extractedQuestionsData.length === 0) {
+    document.getElementById('ai-extracted-container').style.display = 'none';
+  } else {
+    renderExtractedQuestionsPreview();
+  }
+}
+
+async function saveAllExtractedQuestions() {
+  const courseId = parseInt(document.getElementById('ai-course-id').value);
+  if (!courseId) {
+    alert('⚠️ يرجى اختيار الحصة أو الامتحان من القائمة أعلاه قبل الحفظ!');
+    return;
+  }
+
+  const btn = document.getElementById('ai-save-all-btn');
+  btn.disabled = true;
+  btn.innerText = '⏳ جاري حفظ جميع الأسئلة في قاعدة البيانات...';
+
+  const rowsToInsert = extractedQuestionsData.map((_, idx) => {
+    const qText = document.getElementById(`ai_q_${idx}`).value.trim();
+    const expText = document.getElementById(`ai_exp_${idx}`).value.trim();
+    // دمج شرح الإجابة مع نص السؤال بفاصل ||EXP|| بدون الحاجة لتعديل أعمدة Supabase
+    const packedQ = expText ? `${qText} ||EXP|| ${expText}` : qText;
+
+    return {
+      course_id: courseId,
+      q: packedQ,
+      opt1: document.getElementById(`ai_opt_${idx}_0`).value.trim(),
+      opt2: document.getElementById(`ai_opt_${idx}_1`).value.trim(),
+      opt3: document.getElementById(`ai_opt_${idx}_2`).value.trim(),
+      opt4: document.getElementById(`ai_opt_${idx}_3`).value.trim(),
+      correct: parseInt(document.getElementById(`ai_cor_${idx}`).value)
+    };
+  });
+
+  const { error } = await cloudDB.from('questions').insert(rowsToInsert);
+
+  btn.disabled = false;
+  btn.innerText = '💾 حفظ جميع الأسئلة في الامتحان دفعة واحدة';
+
+  if (error) {
+    alert('❌ حدث خطأ أثناء الحفظ: ' + error.message);
+  } else {
+    alert(`✅ تم حفظ ${rowsToInsert.length} سؤال بإجاباتهم وشرحهم بنجاح!`);
+    extractedQuestionsData = [];
+    document.getElementById('ai-extracted-container').style.display = 'none';
+    document.getElementById('ai-exam-image').value = '';
+  }
 }
 
