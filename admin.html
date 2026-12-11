@@ -105,6 +105,50 @@
           <button type="submit" class="btn btn-accent" style="width:100%;">إنشاء الامتحان العام</button>
         </form>
       </div>
+
+          <!-- 2-ب. استخراج امتحان كامل من صورة بالذكاء الاصطناعي -->
+      <div class="card" style="border: 2px solid #2563eb; background: #f8fafc;">
+        <h3>🤖 استخراج امتحان كامل من صورة (بالذكاء الاصطناعي)</h3>
+        <p style="font-size:0.88rem; color:#475569; margin-top:4px;">صوّر صفحة الأسئلة (مُعلّمة بالقلم أو بدون) وسيحولها النظام تلقائياً لأسئلة + إجابات + شرح.</p>
+
+        <div style="margin-top:15px;">
+          <div class="form-group">
+            <label>🔑 مفتاح Gemini API (يُحفظ في متصفحك تلقائياً)</label>
+            <input type="password" id="gemini-api-key" placeholder="الصق مفتاح AIzaSy... هنا">
+          </div>
+
+          <div class="form-group">
+            <label>1️⃣ اختر الحصة أو الامتحان المراد إضافة الأسئلة إليه</label>
+            <select id="ai-course-id">
+              <option value="">جاري تحميل الحصص والامتحانات...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>2️⃣ صوّر ورقة الأسئلة أو اختر الصورة من الموبايل / الجهاز</label>
+            <input type="file" id="ai-exam-image" accept="image/*">
+          </div>
+
+          <button type="button" id="ai-extract-btn" class="btn" style="width:100%; background:#2563eb;" onclick="extractExamFromImage()">
+            ✨ استخراج الأسئلة والإجابات والشرح الآن
+          </button>
+
+          <!-- منطقة مراجعة وتعديل الأسئلة المستخرجة قبل الحفظ -->
+          <div id="ai-extracted-container" style="display:none; margin-top:20px; border-top:2px dashed #cbd5e1; padding-top:15px;">
+            <h4 style="color:#1e293b; margin-bottom:10px;">📋 راجع الأسئلة المستخرجة قبل الحفظ (<span id="ai-q-count">0</span> سؤال):</h4>
+            <div id="ai-questions-list" style="max-height:450px; overflow-y:auto; padding-left:5px;"></div>
+            <button type="button" id="ai-save-all-btn" class="btn btn-accent" style="width:100%; margin-top:15px; font-size:1.05rem;" onclick="saveAllExtractedQuestions()">
+              💾 حفظ جميع الأسئلة في الامتحان دفعة واحدة
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+
+
+
+
       <!-- 3. إضافة سؤال للامتحان (صورة أو كتابة) -->
       <div class="card">
         <h3>📝 إضافة سؤال للامتحان (صورة أو كتابة)</h3>
@@ -335,6 +379,17 @@
 </body>
 </html>
 
+
+
+
+
+
+
+
+
+
+
+    
 
 
 
