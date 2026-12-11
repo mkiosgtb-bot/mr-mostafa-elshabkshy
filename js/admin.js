@@ -351,7 +351,8 @@ async function extractExamFromImage() {
 ]`;
 
 const baseUrl = "https://generativelanguage.googleapis.com";
-const modelPath = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+const modelPath = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
+
 const apiUrl = baseUrl + modelPath + apiKey;
 const response = await fetch(apiUrl, {
 
