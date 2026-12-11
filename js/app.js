@@ -92,8 +92,18 @@ function parseCourseMedia(rawVideoField) {
 }
 
 // فك محتوى السؤال لاستخراج الصورة والنص
+// فك محتوى السؤال لاستخراج الصورة والنص وشرح الإجابة
 function parseQuestionContent(rawQ) {
-  const content = (rawQ || '').trim();
+  let content = (rawQ || '').trim();
+  let explanation = '';
+
+  // فصل شرح الإجابة إذا كان موجوداً
+  if (content.includes('||EXP||')) {
+    const parts = content.split('||EXP||');
+    content = parts[0].trim();
+    explanation = (parts[1] || '').trim();
+  }
+
   if (content.startsWith('[IMG:')) {
     const endBracket = content.indexOf(']');
     if (endBracket !== -1) {
@@ -106,11 +116,12 @@ function parseQuestionContent(rawQ) {
           imgSrc = 'https://lh3.googleusercontent' + '.com/d/' + dId;
         }
       }
-      return { imageUrl: imgSrc, text };
+      return { imageUrl: imgSrc, text, explanation };
     }
   }
-  return { imageUrl: '', text: content };
+  return { imageUrl: '', text: content, explanation };
 }
+
 
 // جلب الكورسات والامتحانات من Supabase أونلاين
 async function loadAllCourses() {
@@ -505,7 +516,7 @@ if (examForm && questionsContainer) {
 
     let score = 0;
 
-    loadedQuestions.forEach((item, index) => {
+        loadedQuestions.forEach((item, index) => {
       const selected = document.querySelector(`input[name="q_${index}"]:checked`);
       const selectedVal = selected ? parseInt(selected.value) : -1;
 
@@ -531,6 +542,19 @@ if (examForm && questionsContainer) {
           lbl.innerHTML += ' <span style="float:left;">❌ إجابتك (خطأ)</span>';
         }
       });
+
+      // ⬇️ هذا هو الجزء الجديد الخاص بإظهار شرح الإجابة أسفل كل سؤال ⬇️
+      const parsedQ = parseQuestionContent(item.q);
+      if (parsedQ.explanation) {
+        const qCard = document.getElementById(`qcard_${index}`);
+        if (qCard && !document.getElementById(`exp_${index}`)) {
+          const expBox = document.createElement('div');
+          expBox.id = `exp_${index}`;
+          expBox.style.cssText = 'margin-top:12px; padding:12px; background:#eff6ff; border-right:4px solid #2563eb; border-radius:6px; color:#1e3a8a; font-size:0.95rem; line-height:1.6;';
+          expBox.innerHTML = `<strong>💡 شرح وتفسير الإجابة:</strong><br>${parsedQ.explanation}`;
+          qCard.appendChild(expBox);
+        }
+      }
     });
 
     const allInputs = examForm.querySelectorAll('input[type="radio"]');
