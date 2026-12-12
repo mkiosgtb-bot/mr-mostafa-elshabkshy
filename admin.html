@@ -77,6 +77,10 @@
             <input type="text" id="e-title" required placeholder="مثال: امتحان شامل على الوحدة الأولى">
           </div>
           <div class="form-group">
+            <label>⏱️ مدة الامتحان بالدقائق (اتركه 0 أو فارغاً لوقت مفتوح)</label>
+            <input type="number" id="e-duration" min="0" placeholder="مثال: 60">
+          </div>
+          <div class="form-group">
             <label>المرحلة الدراسية</label>
             <select id="e-stage" required>
               <option value="إعدادي">المرحلة الإعدادية</option>
@@ -105,7 +109,6 @@
           <button type="submit" class="btn btn-accent" style="width:100%;">إنشاء الامتحان العام</button>
         </form>
       </div>
-
           <!-- 2-ب. استخراج امتحان كامل من صورة بالذكاء الاصطناعي -->
       <div class="card" style="border: 2px solid #2563eb; background: #f8fafc;">
         <h3>🤖 استخراج امتحان كامل من صورة (بالذكاء الاصطناعي)</h3>
@@ -143,11 +146,6 @@
           </div>
         </div>
       </div>
-
-
-
-
-
 
       <!-- 3. إضافة سؤال للامتحان (صورة أو كتابة) -->
       <div class="card">
@@ -241,7 +239,7 @@
     <p>لوحة تحكم منصة أ/ مصطفى الشبكشي للرياضيات © 2026</p>
   </footer>
 
-   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/database.js"></script>
   <script src="js/admin.js?v=2"></script>
   <script>
@@ -279,13 +277,15 @@
       }
 
       container.innerHTML = courses.map(c => {
-        const isExam = c.video === '__EXAM_ONLY__';
+        const isExam = (c.video || '').startsWith('__EXAM_ONLY__');
         const badgeText = isExam ? '📝 امتحان عام' : '🎥 حصة فيديو';
+        const timeMatch = (c.video || '').match(/\|TIME\|(\d+)/);
+        const timeBadge = timeMatch ? ' | ⏱️ ' + timeMatch[1] + ' دقيقة' : '';
         return '<div class="admin-item-row">' +
           '<div>' +
             '<span style="font-size:12px; background:#e2e8f0; padding:2px 8px; border-radius:6px; font-weight:bold;">' + badgeText + '</span> ' +
             '<strong>' + c.title + '</strong>' +
-            '<div style="font-size:13px; color:#64748b; margin-top:4px;">' + c.stage + ' - ' + c.grade + ' (' + c.price + ' جنيه)</div>' +
+            '<div style="font-size:13px; color:#64748b; margin-top:4px;">' + c.stage + ' - ' + c.grade + ' (' + c.price + ' جنيه' + timeBadge + ')</div>' +
           '</div>' +
           '<button type="button" onclick="handleDeleteCourse(' + c.id + ', \'' + c.title.replace(/'/g, "\\'") + '\')" class="btn-danger-sm">' +
             '🗑️ حذف' +
@@ -378,6 +378,19 @@
   </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+    
 
 
 
