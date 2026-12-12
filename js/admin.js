@@ -94,7 +94,7 @@ async function loadCoursesDropdown() {
     ? '<option value="">لا توجد حصص أو امتحانات منشورة بعد</option>'
     : '<option value="">-- اختر الحصة أو الامتحان --</option>' + 
       courses.map(c => {
-        const isExamOnly = c.video === '__EXAM_ONLY__';
+        const isExamOnly = (c.video || '').startsWith('__EXAM_ONLY__');
         const prefix = isExamOnly ? '📝 امتحان عام:' : '🎥 حصة:';
         return `<option value="${c.id}">${prefix} ${c.title} (${c.grade})</option>`;
       }).join('');
@@ -142,7 +142,6 @@ if (addCourseForm) {
     }
   });
 }
-
 // 1-ب. إنشاء امتحان عام مستقل (حتى لو مفيش حصص)
 const addExamForm = document.getElementById('add-standalone-exam-form');
 if (addExamForm) {
@@ -152,12 +151,18 @@ if (addExamForm) {
     btn.innerText = "جاري إنشاء الامتحان...";
     btn.disabled = true;
 
+    const durationInput = document.getElementById('e-duration');
+    const durationVal = durationInput ? parseInt(durationInput.value) : 0;
+    const storedExamFlag = (durationVal && durationVal > 0) 
+      ? `__EXAM_ONLY__|TIME|${durationVal}` 
+      : '__EXAM_ONLY__';
+
     const { data, error } = await cloudDB.from('courses').insert([{
       title: document.getElementById('e-title').value.trim(),
       stage: document.getElementById('e-stage').value,
       grade: document.getElementById('e-grade').value.trim(),
       price: parseInt(document.getElementById('e-price').value) || 0,
-      video: '__EXAM_ONLY__'
+      video: storedExamFlag
     }]).select();
 
     btn.innerText = "إنشاء الامتحان العام";
@@ -267,10 +272,6 @@ if (addQForm) {
     }
   });
 }
-
-// =========================================================
-// 3. استخراج الأسئلة + الإجابات + الشرح من صورة بالذكاء الاصطناعي
-// =========================================================
 let extractedQuestionsData = [];
 
 // استرجاع مفتاح API المحفوظ في المتصفح تلقائياً
@@ -355,6 +356,7 @@ const modelPath = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
 
 const apiUrl = baseUrl + modelPath + apiKey;
 const response = await fetch(apiUrl, {
+
 
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -489,4 +491,5 @@ const rowsToInsert = extractedQuestionsData.map((_, idx) => {
     document.getElementById('ai-exam-image').value = '';
   }
 }
+
 
