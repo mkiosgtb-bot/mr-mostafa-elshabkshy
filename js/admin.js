@@ -457,9 +457,9 @@ async function saveAllExtractedQuestions() {
   const btn = document.getElementById('ai-save-all-btn');
   btn.disabled = true;
   btn.innerText = '⏳ جاري حفظ جميع الأسئلة في قاعدة البيانات...';
-
-  const rowsToInsert = extractedQuestionsData.map((_, idx) => {
-    const qText = document.getElementById(`ai_q_${idx}`).value.trim();
+const rowsToInsert = extractedQuestionsData.map((_, idx) => {
+    
+  const qText = document.getElementById(`ai_q_${idx}`).value.trim();
     const expText = document.getElementById(`ai_exp_${idx}`).value.trim();
     // دمج شرح الإجابة مع نص السؤال بفاصل ||EXP|| بدون الحاجة لتعديل أعمدة Supabase
     const packedQ = expText ? `${qText} ||EXP|| ${expText}` : qText;
